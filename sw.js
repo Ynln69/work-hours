@@ -1,10 +1,13 @@
 // Змінюй версію після кожного оновлення файлів, щоб телефон підтягнув нове
-const CACHE = 'hours-v12';
+const CACHE = 'hours-v14';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)));
+  // Нова версія чекає, поки людина натисне «Оновити» в застосунку
 });
+
+self.addEventListener('message', e => { if (e.data === 'skip') self.skipWaiting(); });
 
 self.addEventListener('activate', e => {
   e.waitUntil(

@@ -141,6 +141,32 @@ input[type=number]{-moz-appearance:textfield}
 .tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-size:11.5px;font-weight:700;color:var(--mut)}
 .tab svg{width:26px;height:26px}
 .tab[aria-current=page]{color:var(--acc)}
+.upd{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:35;display:flex;align-items:center;gap:10px;background:var(--card);color:var(--ink);border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:560px;margin:0 auto;font-weight:700;font-size:15px}
+.upd[hidden]{display:none}.upd span{flex:1}
+.upd button{border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:800;background:var(--acc);color:var(--accInk)}
+.upd .x{background:none;color:var(--mut);padding:0 8px;font-size:22px}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheetbg[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:600px;border-radius:24px 24px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
+.sheet h3{margin:0 0 6px;font-size:20px;font-weight:800}
+.sheet p{margin:0 0 12px;color:var(--mut);font-size:14px;font-weight:600}
+.sheet textarea{width:100%;height:180px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;padding:12px;resize:vertical}
+.sbtns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.sbtns button,.sbtns label{border:0;border-radius:14px;min-height:48px;font-weight:800;font-size:15px;background:var(--card);color:var(--acc);display:grid;place-items:center;cursor:pointer;text-align:center;padding:0 8px}
+.sbtns .p{background:var(--acc);color:var(--accInk)}
+.sbtns input{display:none}
+.steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;counter-increment:s}
+.steps li:last-child{border:0}
+.steps li::before{content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-weight:800}
+.steps svg{width:22px;height:22px;vertical-align:-5px;color:var(--acc2);margin:0 2px}
+.steps b{font-weight:800}
+.ptabs{margin:4px 0 4px}
+.inote{background:var(--card);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;color:var(--mut);margin-top:10px}
+.inote[hidden]{display:none}
+.bigbtn{width:100%;border:0;border-radius:16px;min-height:52px;font-weight:800;font-size:16px;background:var(--acc);color:var(--accInk);margin-top:12px}
+.bigbtn.sec{background:var(--card);color:var(--ink)}
+.bigbtn[hidden]{display:none}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;pointer-events:none;transition:.25s;z-index:40;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:360px){.hero{grid-template-columns:1fr;justify-items:start}.d .n{font-size:11px}}
@@ -218,6 +244,9 @@ input[type=number]{-moz-appearance:textfield}
   </div>
   <div class="gh" data-t="gData"></div>
   <div class="group">
+    <button class="act" id="howInst" data-t="howInst"></button>
+    <button class="act" id="exp" data-t="exp"></button>
+    <button class="act" id="imp" data-t="imp"></button>
     <button class="act" id="copy" data-t="copy"></button>
     <button class="act red" id="clear" data-t="clear"></button>
   </div>
@@ -231,6 +260,20 @@ input[type=number]{-moz-appearance:textfield}
   <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span data-t="settings"></span></button>
 </div></nav>
 <div class="toast" id="toast"></div>
+<div class="upd" id="upd" hidden><span data-t="updTxt"></span><button id="updBtn" data-t="updBtn"></button><button class="x" id="updX" aria-label="×">×</button></div>
+<div class="sheetbg" id="inst" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="instT">
+  <h3 id="instT" data-t="instT"></h3><p data-t="instP"></p>
+  <div class="seg ptabs" id="segOs"><button data-v="ios">iPhone / iPad</button><button data-v="and">Android</button></div>
+  <ol class="steps" id="instSteps"></ol>
+  <div class="inote" id="instNote" hidden></div>
+  <button class="bigbtn" id="instNow" hidden data-t="instNow"></button>
+  <button class="bigbtn sec" id="instOk" data-t="instOk"></button>
+</div></div>
+<div class="sheetbg" id="sheet" hidden><div class="sheet" role="dialog" aria-modal="true">
+  <h3 id="shT"></h3><p id="shP"></p>
+  <textarea id="shTxt" spellcheck="false"></textarea>
+  <div class="sbtns" id="shBtns"></div>
+</div></div>
 
 <script>
 {
@@ -238,7 +281,11 @@ const T={
 uk:{title:'Мої години',hand:'≈ На руки за тиждень',bruto:'бруто',netto:'нетто',house:'житло',of:'з',h:'год',
  thisWeek:'Цей тиждень',days:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],sd:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],
  work:'Робочий',ty_work:'Робочий',ty_vac:'Відпустка',ty_off:'Вихідний',vacMsg:'Вихідний, закритий відпускними годинами',vacH:'Відпускні години',vacP:'відпустка',vp:'Паузи у день відпустки, хв',start:'Початок',end:'Кінець',pause:'Паузи, хв',same:'Як учора',worked:'Відпрацьовано',dayOff:'Вихідний — години не рахуються',
- settings:'Налаштування',satOn:'Доплата за суботу',satPct:'Ставка в суботу, %',satHint:'Субота оплачується за підвищеною ставкою, тільки якщо відпрацьовані всі дні з понеділка по пʼятницю. Вихідний або день відпустки скасовує доплату.',satYes:'Ставка {p}% — пн–пт відпрацьовано',satNo:'Без {p}%: не всі дні пн–пт відпрацьовані (є вихідний або відпустка)',tWeek:'Тиждень',stats:'Статистика',mHand:'≈ На руки за місяць',hours:'Години',daysW:'Робочих днів',byWeek:'По тижнях',year:'З початку року',noData:'Немає записаних годин',statNote:'Рахується за поточною ставкою й відсотком нетто.',noteW:'Житло віднімається за кожен робочий тиждень, четвер якого припадає на цей місяць.',noteM:'Житло віднімається один раз за місяць, у якому є робочі години.',hsPer:'Утримують',perW:'щотижня',perM:'щомісяця',hsW:'Житло, €/тиждень',hsM:'Житло, €/місяць',gPay:'Зарплата',gDay:'Робочий день',gLook:'Вигляд',gData:'Дані',
+ settings:'Налаштування',howInst:'Як встановити на телефон',instT:'Встанови застосунок на екран',instP:'Так він відкриватиметься як звичайний додаток, на весь екран і без інтернету.',instNow:'Встановити зараз',instOk:'Зрозуміло',
+ iosSteps:['Відкрий цю сторінку в <b>Safari</b>','Натисни кнопку «Поділитися» <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/></svg> (внизу на iPhone, вгорі на iPad)','Прокрути вниз і вибери <b>«На екран „Додому“»</b> <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/></svg>','Натисни <b>«Додати»</b> у правому верхньому куті'],
+ andSteps:['Відкрий цю сторінку в <b>Chrome</b>','Натисни меню <svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"5\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"19\" r=\"2\"/></svg> у правому верхньому куті','Вибери <b>«Встановити застосунок»</b> або <b>«Додати на головний екран»</b>','Підтверди — іконка зʼявиться на екрані'],
+ iosOther:'Ти зараз не в Safari. Скопіюй адресу сторінки й відкрий її в Safari — встановлення працює звідти.',
+ afterNote:'Після встановлення відкривай застосунок тільки через іконку: дані зберігаються саме там.',exp:'Експортувати дані (резервна копія)',imp:'Імпортувати дані',updTxt:'Доступна нова версія',updBtn:'Оновити',expT:'Резервна копія',expP:'Скопіюй цей текст і збережи (нотатки, пошта собі). Або збережи файлом.',impT:'Відновити з копії',impP:'Встав текст резервної копії або вибери файл. Поточні дані на цьому пристрої буде замінено.',bCopy:'Скопіювати',bFile:'Зберегти файл',bClose:'Закрити',bPick:'Вибрати файл',bRestore:'Відновити',bSure:'Точно замінити?',badBackup:'Це не схоже на резервну копію',restored:'Дані відновлено',satOn:'Доплата за суботу',satPct:'Ставка в суботу, %',satHint:'Субота оплачується за підвищеною ставкою, тільки якщо відпрацьовані всі дні з понеділка по пʼятницю. Вихідний або день відпустки скасовує доплату.',satYes:'Ставка {p}% — пн–пт відпрацьовано',satNo:'Без {p}%: не всі дні пн–пт відпрацьовані (є вихідний або відпустка)',tWeek:'Тиждень',stats:'Статистика',mHand:'≈ На руки за місяць',hours:'Години',daysW:'Робочих днів',byWeek:'По тижнях',year:'З початку року',noData:'Немає записаних годин',statNote:'Рахується за поточною ставкою й відсотком нетто.',noteW:'Житло віднімається за кожен робочий тиждень, четвер якого припадає на цей місяць.',noteM:'Житло віднімається один раз за місяць, у якому є робочі години.',hsPer:'Утримують',perW:'щотижня',perM:'щомісяця',hsW:'Житло, €/тиждень',hsM:'Житло, €/місяць',gPay:'Зарплата',gDay:'Робочий день',gLook:'Вигляд',gData:'Дані',
  rate:'Ставка бруто, €/год',hsOn:'Житло від агенції',hsHint:'Увімкни, якщо агенція вираховує житло із зарплати. Якщо живеш окремо й платиш сама — вимкни.',net:'Нетто, % від бруто',hs:'Житло, €/тиждень',dp:'Паузи за замовч., хв',goal:'Ціль на тиждень, год',
  theme:'Тема',auto:'Авто',light:'Світла',dark:'Темна',lang:'Мова',
  note:'Нетто — приблизно. Звіряй із loonstrook.',copy:'Скопіювати підсумок тижня',clear:'Очистити тиждень',sure:'Натисни ще раз, щоб очистити',
@@ -247,7 +294,11 @@ uk:{title:'Мої години',hand:'≈ На руки за тиждень',bru
 pl:{title:'Moje godziny',hand:'≈ Na rękę za tydzień',bruto:'brutto',netto:'netto',house:'mieszk.',of:'z',h:'godz.',
  thisWeek:'Ten tydzień',days:['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],sd:['Pn','Wt','Śr','Cz','Pt','So','Nd'],
  work:'Roboczy',ty_work:'Praca',ty_vac:'Urlop',ty_off:'Wolne',vacMsg:'Dzień wolny opłacony godzinami urlopowymi',vacH:'Godziny urlopowe',vacP:'urlop',vp:'Przerwy w dzień urlopu, min',start:'Początek',end:'Koniec',pause:'Przerwy, min',same:'Jak wczoraj',worked:'Przepracowano',dayOff:'Wolne — godziny się nie liczą',
- settings:'Ustawienia',satOn:'Dodatek za sobotę',satPct:'Stawka w sobotę, %',satHint:'Sobota jest płatna według wyższej stawki tylko wtedy, gdy przepracowano wszystkie dni od poniedziałku do piątku. Dzień wolny lub urlop anuluje dodatek.',satYes:'Stawka {p}% — pn–pt przepracowane',satNo:'Bez {p}%: nie wszystkie dni pn–pt przepracowane (jest wolne lub urlop)',tWeek:'Tydzień',stats:'Statystyki',mHand:'≈ Na rękę za miesiąc',hours:'Godziny',daysW:'Dni pracy',byWeek:'Według tygodni',year:'Od początku roku',noData:'Brak zapisanych godzin',statNote:'Liczone według obecnej stawki i procentu netto.',noteW:'Mieszkanie odliczane za każdy przepracowany tydzień, którego czwartek wypada w tym miesiącu.',noteM:'Mieszkanie odliczane raz za miesiąc, w którym są godziny pracy.',hsPer:'Potrącane',perW:'co tydzień',perM:'co miesiąc',hsW:'Mieszkanie, €/tydz.',hsM:'Mieszkanie, €/mies.',gPay:'Wynagrodzenie',gDay:'Dzień pracy',gLook:'Wygląd',gData:'Dane',
+ settings:'Ustawienia',howInst:'Jak zainstalować na telefonie',instT:'Zainstaluj aplikację na ekranie',instP:'Wtedy otworzy się jak zwykła aplikacja — na pełnym ekranie i bez internetu.',instNow:'Zainstaluj teraz',instOk:'Rozumiem',
+ iosSteps:['Otwórz tę stronę w <b>Safari</b>','Naciśnij przycisk „Udostępnij” <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12M8 7l4-4 4 4\"/><path d=\"M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1\"/></svg> (na dole na iPhonie, u góry na iPadzie)','Przewiń w dół i wybierz <b>„Do ekranu początkowego”</b> <svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"4\"/><path d=\"M12 8v8M8 12h8\"/></svg>','Naciśnij <b>„Dodaj”</b> w prawym górnym rogu'],
+ andSteps:['Otwórz tę stronę w <b>Chrome</b>','Naciśnij menu <svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><circle cx=\"12\" cy=\"5\" r=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/><circle cx=\"12\" cy=\"19\" r=\"2\"/></svg> w prawym górnym rogu','Wybierz <b>„Zainstaluj aplikację”</b> lub <b>„Dodaj do ekranu głównego”</b>','Potwierdź — ikona pojawi się na ekranie'],
+ iosOther:'Nie jesteś teraz w Safari. Skopiuj adres strony i otwórz go w Safari — instalacja działa stamtąd.',
+ afterNote:'Po instalacji otwieraj aplikację tylko przez ikonę: tam zapisują się dane.',exp:'Eksportuj dane (kopia zapasowa)',imp:'Importuj dane',updTxt:'Dostępna nowa wersja',updBtn:'Aktualizuj',expT:'Kopia zapasowa',expP:'Skopiuj ten tekst i zachowaj (notatki, mail do siebie). Albo zapisz jako plik.',impT:'Przywróć z kopii',impP:'Wklej tekst kopii zapasowej lub wybierz plik. Obecne dane na tym urządzeniu zostaną zastąpione.',bCopy:'Kopiuj',bFile:'Zapisz plik',bClose:'Zamknij',bPick:'Wybierz plik',bRestore:'Przywróć',bSure:'Na pewno zastąpić?',badBackup:'To nie wygląda na kopię zapasową',restored:'Dane przywrócone',satOn:'Dodatek za sobotę',satPct:'Stawka w sobotę, %',satHint:'Sobota jest płatna według wyższej stawki tylko wtedy, gdy przepracowano wszystkie dni od poniedziałku do piątku. Dzień wolny lub urlop anuluje dodatek.',satYes:'Stawka {p}% — pn–pt przepracowane',satNo:'Bez {p}%: nie wszystkie dni pn–pt przepracowane (jest wolne lub urlop)',tWeek:'Tydzień',stats:'Statystyki',mHand:'≈ Na rękę za miesiąc',hours:'Godziny',daysW:'Dni pracy',byWeek:'Według tygodni',year:'Od początku roku',noData:'Brak zapisanych godzin',statNote:'Liczone według obecnej stawki i procentu netto.',noteW:'Mieszkanie odliczane za każdy przepracowany tydzień, którego czwartek wypada w tym miesiącu.',noteM:'Mieszkanie odliczane raz za miesiąc, w którym są godziny pracy.',hsPer:'Potrącane',perW:'co tydzień',perM:'co miesiąc',hsW:'Mieszkanie, €/tydz.',hsM:'Mieszkanie, €/mies.',gPay:'Wynagrodzenie',gDay:'Dzień pracy',gLook:'Wygląd',gData:'Dane',
  rate:'Stawka brutto, €/godz.',hsOn:'Mieszkanie od agencji',hsHint:'Włącz, jeśli agencja potrąca mieszkanie z wypłaty. Jeśli mieszkasz osobno i płacisz sama — wyłącz.',net:'Netto, % brutto',hs:'Mieszkanie, €/tydz.',dp:'Przerwy domyślnie, min',goal:'Cel tygodniowy, godz.',
  theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',lang:'Język',
  note:'Netto to przybliżenie. Sprawdzaj z paskiem wypłaty (loonstrook).',copy:'Kopiuj podsumowanie tygodnia',clear:'Wyczyść tydzień',sure:'Naciśnij jeszcze raz, aby wyczyścić',
@@ -288,7 +339,7 @@ function applyTheme(){const r=document.documentElement;if(theme==='auto')delete 
   document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===theme));
   const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content=dark?'#0a0a0c':'#f3f4f7'}
-function applyLang(){if(typeof applyHs==='function')setTimeout(applyHs);if(typeof stats==='function'&&!$('v-stat').hidden)setTimeout(stats);document.documentElement.lang=lang;document.title=t('title');
+function applyLang(){if(typeof drawInst==='function'&&$('inst')&&!$('inst').hidden)setTimeout(drawInst);if(typeof applyHs==='function')setTimeout(applyHs);if(typeof stats==='function'&&!$('v-stat').hidden)setTimeout(stats);document.documentElement.lang=lang;document.title=t('title');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   document.querySelectorAll('#segLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
   load()}
@@ -411,7 +462,65 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('fail'))}};
 
 applyTheme();applyLang();
-if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+/* install guide */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAnd=/Android/.test(ua);
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let os=isAnd?'and':'ios',deferred=null;
+function drawInst(){
+  document.querySelectorAll('#segOs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===os));
+  $('instSteps').innerHTML=t(os==='ios'?'iosSteps':'andSteps').map(x=>`<li><span>${x}</span></li>`).join('');
+  const other=os==='ios'&&isIOS&&/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+  $('instNote').textContent=other?t('iosOther'):t('afterNote');$('instNote').hidden=false;
+  $('instNow').hidden=!(deferred&&os==='and')}
+function openInst(){drawInst();$('inst').hidden=false}
+function closeInst(){$('inst').hidden=true;store.set('wh-instSeen',true)}
+document.querySelectorAll('#segOs button').forEach(b=>b.onclick=()=>{os=b.dataset.v;drawInst()});
+$('instOk').onclick=closeInst;
+$('inst').addEventListener('click',e=>{if(e.target.id==='inst')closeInst()});
+$('howInst').onclick=openInst;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!$('inst').hidden)drawInst()});
+$('instNow').onclick=async()=>{if(!deferred)return;deferred.prompt();try{await deferred.userChoice}catch(e){}deferred=null;closeInst()};
+addEventListener('appinstalled',()=>{store.set('wh-instSeen',true);$('inst').hidden=true});
+if(standalone)$('howInst').hidden=true;
+else if(!store.get('wh-instSeen',false)&&(isIOS||isAnd))setTimeout(openInst,800);
+
+/* backup */
+function allData(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('wh-'))o[k]=JSON.parse(localStorage.getItem(k))}}catch(e){}return o}
+function sheet(title,text,body,btns){$('shT').textContent=title;$('shP').textContent=text;$('shTxt').value=body;$('shBtns').innerHTML=btns;$('sheet').hidden=false}
+function closeSheet(){$('sheet').hidden=true}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+$('exp').onclick=()=>{const txt=JSON.stringify({app:'work-hours',v:1,date:new Date().toISOString(),data:allData()});
+  sheet(t('expT'),t('expP'),txt,`<button class="p" id="bC">${t('bCopy')}</button><button id="bF">${t('bFile')}</button><button id="bX" style="grid-column:1/-1">${t('bClose')}</button>`);
+  $('bC').onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){$('shTxt').select();toast(t('fail'))}};
+  $('bF').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='work-hours-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove()}catch(e){toast(t('fail'))}};
+  $('bX').onclick=closeSheet};
+$('imp').onclick=()=>{
+  sheet(t('impT'),t('impP'),'',`<label><input type="file" id="bP" accept=".json,application/json,text/plain">${t('bPick')}</label><button class="p" id="bR">${t('bRestore')}</button><button id="bX" style="grid-column:1/-1">${t('bClose')}</button>`);
+  $('bP').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('shTxt').value=rd.result};rd.readAsText(f)};
+  $('bR').onclick=()=>{let o;try{o=JSON.parse($('shTxt').value.trim());}catch(e){}
+    const d=o&&o.data;if(!d||typeof d!=='object'||!Object.keys(d).some(k=>k.startsWith('wh-'))){toast(t('badBackup'));return}
+    const b=$('bR');if(!b.dataset.c){b.dataset.c=1;b.textContent=t('bSure');return}
+    try{Object.keys(localStorage).filter(k=>k.startsWith('wh-')).forEach(k=>localStorage.removeItem(k));
+      Object.entries(d).forEach(([k,v])=>{if(k.startsWith('wh-'))localStorage.setItem(k,JSON.stringify(v))});
+      toast(t('restored'));setTimeout(()=>location.reload(),700)}catch(e){toast(t('fail'))}};
+  $('bX').onclick=closeSheet};
+
+/* keep data from being auto-cleared */
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* updates */
+if('serviceWorker' in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(refreshing)return;refreshing=true;location.reload()});
+  const showUpd=w=>{if(!w||!navigator.serviceWorker.controller)return;$('upd').hidden=false;$('updBtn').onclick=()=>{w.postMessage('skip');$('upd').hidden=true}};
+  $('updX').onclick=()=>$('upd').hidden=true;
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    showUpd(reg.waiting);
+    reg.addEventListener('updatefound',()=>{const w=reg.installing;w&&w.addEventListener('statechange',()=>{if(w.state==='installed')showUpd(w)})});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})});
+  }).catch(()=>{}))}
 }
 </script>
 </body>
