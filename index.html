@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Мої робочі години</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#2c2878">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Години">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* VOICE: спокійний робочий інструмент, як картка табеля на стіні цеху
+   IDEA: тижнева картка табеля (prikkaart) — 7 рядків днів, підсумок унизу як штамп
+   PICTURE: сама картка днів + великий підсумок годин і грошей зверху
+   COLOUR and TYPE: гортензієво-синій фон, листяно-зелений, рожевий акцент; Outfit + Inter
+   LAYOUT: одна колонка до 760px; підсумок, тиждень, дні, налаштування */
+    :root {
+      color-scheme: light dark;
+      --bg: light-dark(#f4f2fb, #12111f);
+      --card: light-dark(#ffffff, #1c1a2e);
+      --ink: light-dark(#1b1834, #ece9fb);
+      --mut: light-dark(#625d84, #a7a2c8);
+      --line: light-dark(#e1ddf2, #2e2b48);
+      --blue: light-dark(#3f3a9e, #8f89f0);
+      --deep: light-dark(#2c2878, #26225e);
+      --leaf: light-dark(#2f7a4f, #6fcf97);
+      --pink: light-dark(#d9468f, #ff7ab8)
+    }
+
+    :root[data-theme=light] {
+      color-scheme: light
+    }
+
+    :root[data-theme=dark] {
+      color-scheme: dark
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 Inter, system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    .wrap {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: calc(16px + env(safe-area-inset-top)) max(4vw, 14px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw, 14px, env(safe-area-inset-left))
+    }
+
+    h1 {
+      font: 700 28px/1.1 Outfit, sans-serif;
+      margin: 8px 0 14px
+    }
+
+    h2 {
+      font: 600 18px/1.2 Outfit, sans-serif;
+      margin: 0 0 10px
+    }
+
+    .sum {
+      background: var(--deep);
+      color: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      gap: 16px;
+      position: relative;
+      overflow: hidden
+    }
+
+    .sum::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff9ccc 0 18%, #d9468f 19% 34%, transparent 35%), radial-gradient(circle at 65% 60%, #b7b2ff 0 16%, #6c64e0 17% 32%, transparent 33%);
+      opacity: .5;
+      pointer-events: none
+    }
+
+    .big {
+      font: 700 clamp(40px, 11vw, 60px)/1 Outfit, sans-serif;
+      white-space: nowrap
+    }
+
+    .lab {
+      font-size: 13px;
+      opacity: .8
+    }
+
+    .money div {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .15);
+      font-variant-numeric: tabular-nums
+    }
+
+    .money div:last-child {
+      border: 0;
+      font: 700 22px Outfit, sans-serif;
+      color: #ffc2e0
+    }
+
+    .money span {
+      white-space: nowrap
+    }
+
+    .week {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 18px 0 10px
+    }
+
+    .week b {
+      font: 600 17px Outfit, sans-serif;
+      text-align: center
+    }
+
+    button {
+      font: inherit;
+      font-size: 15px;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 0 14px;
+      cursor: pointer
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid var(--pink);
+      outline-offset: 2px
+    }
+
+    .day {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 10px
+    }
+
+    .day.off {
+      opacity: .55
+    }
+
+    .dh {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px
+    }
+
+    .dh strong {
+      font: 600 17px Outfit, sans-serif
+    }
+
+    .dh .t {
+      font-variant-numeric: tabular-nums;
+      color: var(--leaf);
+      font-weight: 600;
+      white-space: nowrap
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--mut)
+    }
+
+    input {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 0 10px
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px
+    }
+
+    .chips button {
+      min-height: 36px;
+      font-size: 14px;
+      padding: 0 10px;
+      border-radius: 999px
+    }
+
+    .tog {
+      background: transparent;
+      border: 0;
+      color: var(--blue);
+      padding: 0 4px;
+      font-weight: 600
+    }
+
+    .set {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 18px
+    }
+
+    .set .row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+    }
+
+    .note {
+      font-size: 13px;
+      color: var(--mut);
+      margin: 10px 0 0
+    }
+
+    .acts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px
+    }
+
+    .pri {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent
+    }
+
+    #msg {
+      font-size: 14px;
+      color: var(--leaf);
+      min-height: 20px;
+      margin-top: 6px
+    }
+
+    @media(max-width:520px) {
+      .sum {
+        grid-template-columns: 1fr
+      }
+
+      .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
+      }
+
+      .row .p {
+        grid-column: 1/-1
+      }
+    }
+
+    @media(prefers-reduced-motion:no-preference) {
+      .big {
+        transition: transform .25s
+      }
+
+      .bump {
+        transform: scale(1.04)
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <h1>Мої робочі години</h1>
+
+    <section class="sum" aria-live="polite">
+      <div>
+        <div class="lab">Відпрацьовано за тиждень (без пауз)</div>
+        <div class="big" id="tot">0:00</div>
+        <div class="lab" id="totDec">0 год</div>
+      </div>
+      <div class="money">
+        <div><span>Бруто</span><span id="bruto">€0,00</span></div>
+        <div><span>≈ Нетто</span><span id="netto">€0,00</span></div>
+        <div><span>− Житло</span><span id="house">€0,00</span></div>
+        <div><span>≈ На руки</span><span id="hand">€0,00</span></div>
+      </div>
+    </section>
+
+    <div class="week">
+      <button id="prev" aria-label="Попередній тиждень">‹</button>
+      <b id="wk"></b>
+      <button id="next" aria-label="Наступний тиждень">›</button>
+    </div>
+
+    <div id="days"></div>
+
+    <section class="set">
+      <h2>Налаштування</h2>
+      <div class="row">
+        <div><label for="rate">Ставка бруто, € за годину</label><input id="rate" type="number" step="0.01"
+            inputmode="decimal"></div>
+        <div><label for="net">Нетто, % від бруто (приблизно)</label><input id="net" type="number" step="1"
+            inputmode="numeric"></div>
+        <div><label for="hs">Утримання за житло, € / тиждень</label><input id="hs" type="number" step="0.01"
+            inputmode="decimal"></div>
+        <div><label for="dp">Паузи за замовчуванням, хв / день</label><input id="dp" type="number" step="5"
+            inputmode="numeric"></div>
+      </div>
+      <p class="note">Ставка 15 € — лише приклад, впиши свою з контракту або loonstrook. Нетто — грубе наближення: точна
+        сума залежить від податку, loonheffingskorting, відпускних (vakantiegeld) і доплат, тож звіряй з payslip.</p>
+      <div class="acts">
+        <button class="pri" id="copy">Скопіювати підсумок</button>
+        <button id="clear">Очистити тиждень</button>
+      </div>
+      <div id="msg"></div>
+    </section>
+  </div>
+
+  <script>
+    {
+      const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
+      const $ = id => document.getElementById(id);
+      const eur = n => '€' + n.toFixed(2).replace('.', ',');
+      const store = {get(k, d) {try {const v = localStorage.getItem(k); return v ? JSON.parse(v) : d} catch (e) {return d} }, set(k, v) {try {localStorage.setItem(k, JSON.stringify(v))} catch (e) { } } };
+
+      let cfg = store.get('wh-cfg', {rate: 15, net: 85, hs: 157.5, dp: 30});
+      let off = 0, week;
+
+      function monday(o) {const d = new Date(); d.setHours(12, 0, 0, 0); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + o * 7); return d}
+      function key(m) {return 'wh-' + m.toISOString().slice(0, 10)}
+      function fmtD(d) {return d.toLocaleDateString('uk-UA', {day: 'numeric', month: 'short'})}
+      function blank() {return DAYS.map((_, i) => ({s: '', e: '', p: cfg.dp, off: i > 4}))}
+      function mins(t) {if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m}
+      function worked(d) {if (d.off) return 0; const s = mins(d.s), e = mins(d.e); if (s == null || e == null) return 0; let w = e - s; if (w < 0) w += 1440; return Math.max(0, w - (+d.p || 0))}
+      function hm(m) {return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')}
+
+      function load() {
+        const m = monday(off); week = store.get(key(m), null) || blank();
+        const sun = new Date(m); sun.setDate(m.getDate() + 6);
+        $('wk').textContent = (off === 0 ? 'Цей тиждень · ' : '') + fmtD(m) + ' – ' + fmtD(sun); render()
+      }
+      function save() {store.set(key(monday(off)), week)}
+
+      function render() {
+        const m = monday(off);
+        $('days').innerHTML = week.map((d, i) => {
+          const dt = new Date(m); dt.setDate(m.getDate() + i); const w = worked(d);
+          return `<div class="day${d.off ? ' off' : ''}" data-i="${i}">
+      <div class="dh"><strong>${DAYS[i]} <span class="lab" style="font:400 13px Inter">${fmtD(dt)}</span></strong>
+        <span><span class="t" id="t${i}">${w ? hm(w) + ' год' : ''}</span>
+        <button class="tog" data-a="off">${d.off ? 'Робочий' : 'Вихідний'}</button></span></div>
+      ${d.off ? '' : `<div class="row">
+        <div><label for="s${i}">Початок</label><input id="s${i}" type="time" data-f="s" value="${d.s}"></div>
+        <div><label for="e${i}">Кінець</label><input id="e${i}" type="time" data-f="e" value="${d.e}"></div>
+        <div class="p"><label for="p${i}">Паузи, хв</label><input id="p${i}" type="number" min="0" step="5" inputmode="numeric" data-f="p" value="${d.p}"></div>
+      </div>
+      <div class="chips"><button data-a="p0">0</button><button data-a="p15">+15</button><button data-a="p30">+30</button><button data-a="copy">як учора</button></div>`}
+    </div>`}).join('');
+        totals()
+      }
+
+      function totals() {
+        const t = week.reduce((a, d) => a + worked(d), 0);
+        const br = t / 60 * (+cfg.rate || 0), nt = br * (+cfg.net || 0) / 100, hs = +cfg.hs || 0;
+        $('tot').textContent = hm(t);
+        $('totDec').textContent = (t / 60).toFixed(2).replace('.', ',') + ' год';
+        $('bruto').textContent = eur(br); $('netto').textContent = eur(nt);
+        $('house').textContent = '−' + eur(hs); $('hand').textContent = eur(nt - hs);
+        week.forEach((d, i) => {const el = $('t' + i); if (el) {const w = worked(d); el.textContent = w ? hm(w) + ' год' : ''} });
+        const b = $('tot'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 250)
+      }
+
+      $('days').addEventListener('input', e => {
+        const f = e.target.dataset.f; if (!f) return;
+        const i = +e.target.closest('.day').dataset.i; week[i][f] = f === 'p' ? (+e.target.value || 0) : e.target.value; save(); totals()
+      });
+      $('days').addEventListener('click', e => {
+        const a = e.target.dataset.a; if (!a) return;
+        const i = +e.target.closest('.day').dataset.i, d = week[i];
+        if (a === 'off') d.off = !d.off;
+        else if (a === 'p0') d.p = 0;
+        else if (a === 'p15') d.p = (+d.p || 0) + 15;
+        else if (a === 'p30') d.p = (+d.p || 0) + 30;
+        else if (a === 'copy') {let j = i - 1; while (j >= 0 && week[j].off) j--; if (j >= 0) {d.s = week[j].s; d.e = week[j].e; d.p = week[j].p} }
+        save(); render()
+      });
+
+      $('prev').onclick = () => {off--; load()};
+      $('next').onclick = () => {off++; load()};
+
+      [['rate', 'rate'], ['net', 'net'], ['hs', 'hs'], ['dp', 'dp']].forEach(([id, k]) => {
+        const el = $(id); el.value = cfg[k];
+        el.addEventListener('input', () => {cfg[k] = el.value === '' ? 0 : +el.value; store.set('wh-cfg', cfg); totals()})
+      });
+
+      $('clear').onclick = () => {
+        const b = $('clear');
+        if (b.dataset.c) {week = blank(); save(); render(); b.textContent = 'Очистити тиждень'; delete b.dataset.c; $('msg').textContent = 'Тиждень очищено'}
+        else {b.dataset.c = 1; b.textContent = 'Точно очистити?'; setTimeout(() => {b.textContent = 'Очистити тиждень'; delete b.dataset.c}, 3000)}
+      };
+
+      $('copy').onclick = async () => {
+        const lines = week.map((d, i) => {const w = worked(d); return w ? `${DAYS[i]}: ${d.s}–${d.e}, паузи ${d.p} хв → ${hm(w)}` : null}).filter(Boolean);
+        const txt = [$('wk').textContent, ...lines, `Разом: ${$('tot').textContent} (${$('totDec').textContent})`,
+        `Бруто ${$('bruto').textContent} · ≈нетто ${$('netto').textContent} · ≈на руки ${$('hand').textContent}`].join('\n');
+        try {await navigator.clipboard.writeText(txt); $('msg').textContent = 'Скопійовано'} catch (e) {$('msg').textContent = 'Не вдалося скопіювати'}
+      };
+
+      load();
+      if ('serviceWorker' in navigator) {addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))}
+    }
+  </script>
+</body>
+
+</html>
