@@ -66,7 +66,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
 .d .n{font-size:12px;color:var(--mut);font-weight:700;text-transform:capitalize}
 .d .num{font-size:18px;font-weight:800}
 .d .h{font-size:11px;font-weight:700;color:var(--ok);min-height:14px;font-variant-numeric:tabular-nums}
-.d.off .h{color:var(--mut)}
+.d.off .h{color:var(--mut)}.d.vac .h{color:var(--acc2)}.d.vac{box-shadow:inset 0 0 0 2px var(--acc2)}.d.sel.vac{box-shadow:none}
+.dtype{margin-top:12px}.dtype button{min-height:40px}
+.vacmsg{margin:12px 0 0;color:var(--acc2);font-weight:700;font-size:14px}
 .d.today .num{color:var(--acc)}
 .d.sel{background:var(--acc);color:var(--accInk)}.d.sel .n,.d.sel .h,.d.sel .num{color:var(--accInk)}
 
@@ -94,6 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-o
 .res .v{font-size:15px;color:var(--mut);font-weight:600}
 .res .v b{color:var(--ink);font-size:22px;font-weight:800;margin-left:4px}
 .ghost{border:0;background:none;color:var(--acc);font-weight:700;font-size:15px;min-height:44px;padding:0 4px}
+.sat{margin:12px 0 0;padding:10px 14px;border-radius:14px;background:var(--card2);color:var(--mut);font-weight:700;font-size:14px}.sat.yes{background:var(--acc);color:var(--accInk)}
 .offmsg{color:var(--mut);margin:14px 0 2px;font-weight:600}
 input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=number]{-moz-appearance:textfield}
@@ -160,7 +163,7 @@ input[type=number]{-moz-appearance:textfield}
     <div>
       <div class="lab" data-t="hand"></div>
       <div class="hand" id="hand">€0,00</div>
-      <div class="pills"><span class="pill" id="bruto"></span><span class="pill" id="netto"></span><span class="pill" id="house"></span></div>
+      <div class="pills"><span class="pill" id="bruto"></span><span class="pill" id="netto"></span><span class="pill" id="house"></span><span class="pill" id="vacP" hidden></span></div>
     </div>
   </div>
 
@@ -202,8 +205,12 @@ input[type=number]{-moz-appearance:textfield}
   <div class="gh" data-t="gDay"></div>
   <div class="group">
     <div class="row"><label for="dp" data-t="dp"></label><input id="dp" type="number" step="5" inputmode="numeric"></div>
+    <div class="row"><label for="vp" data-t="vp"></label><input id="vp" type="number" step="5" inputmode="numeric"></div>
     <div class="row"><label for="goal" data-t="goal"></label><input id="goal" type="number" step="1" inputmode="numeric"></div>
+    <div class="row"><span data-t="satOn"></span><button class="sw" role="switch" id="satOn" aria-checked="true"><i></i></button></div>
+    <div class="row" id="satRow"><label for="satPct" data-t="satPct"></label><input id="satPct" type="number" step="5" inputmode="numeric"></div>
   </div>
+  <p class="foot" data-t="satHint"></p>
   <div class="gh" data-t="gLook"></div>
   <div class="group">
     <div class="row"><span data-t="theme"></span><div class="seg" id="segTheme"><button data-v="auto" data-t="auto"></button><button data-v="light" data-t="light"></button><button data-v="dark" data-t="dark"></button></div></div>
@@ -230,8 +237,8 @@ input[type=number]{-moz-appearance:textfield}
 const T={
 uk:{title:'Мої години',hand:'≈ На руки за тиждень',bruto:'бруто',netto:'нетто',house:'житло',of:'з',h:'год',
  thisWeek:'Цей тиждень',days:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],sd:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],
- work:'Робочий',start:'Початок',end:'Кінець',pause:'Паузи, хв',same:'Як учора',worked:'Відпрацьовано',dayOff:'Вихідний — години не рахуються',
- settings:'Налаштування',tWeek:'Тиждень',stats:'Статистика',mHand:'≈ На руки за місяць',hours:'Години',daysW:'Робочих днів',byWeek:'По тижнях',year:'З початку року',noData:'Немає записаних годин',statNote:'Рахується за поточною ставкою й відсотком нетто.',noteW:'Житло віднімається за кожен робочий тиждень, четвер якого припадає на цей місяць.',noteM:'Житло віднімається один раз за місяць, у якому є робочі години.',hsPer:'Утримують',perW:'щотижня',perM:'щомісяця',hsW:'Житло, €/тиждень',hsM:'Житло, €/місяць',gPay:'Зарплата',gDay:'Робочий день',gLook:'Вигляд',gData:'Дані',
+ work:'Робочий',ty_work:'Робочий',ty_vac:'Відпустка',ty_off:'Вихідний',vacMsg:'Вихідний, закритий відпускними годинами',vacH:'Відпускні години',vacP:'відпустка',vp:'Паузи у день відпустки, хв',start:'Початок',end:'Кінець',pause:'Паузи, хв',same:'Як учора',worked:'Відпрацьовано',dayOff:'Вихідний — години не рахуються',
+ settings:'Налаштування',satOn:'Доплата за суботу',satPct:'Ставка в суботу, %',satHint:'Субота оплачується за підвищеною ставкою, тільки якщо відпрацьовані всі дні з понеділка по пʼятницю. Вихідний або день відпустки скасовує доплату.',satYes:'Ставка {p}% — пн–пт відпрацьовано',satNo:'Без {p}%: не всі дні пн–пт відпрацьовані (є вихідний або відпустка)',tWeek:'Тиждень',stats:'Статистика',mHand:'≈ На руки за місяць',hours:'Години',daysW:'Робочих днів',byWeek:'По тижнях',year:'З початку року',noData:'Немає записаних годин',statNote:'Рахується за поточною ставкою й відсотком нетто.',noteW:'Житло віднімається за кожен робочий тиждень, четвер якого припадає на цей місяць.',noteM:'Житло віднімається один раз за місяць, у якому є робочі години.',hsPer:'Утримують',perW:'щотижня',perM:'щомісяця',hsW:'Житло, €/тиждень',hsM:'Житло, €/місяць',gPay:'Зарплата',gDay:'Робочий день',gLook:'Вигляд',gData:'Дані',
  rate:'Ставка бруто, €/год',hsOn:'Житло від агенції',hsHint:'Увімкни, якщо агенція вираховує житло із зарплати. Якщо живеш окремо й платиш сама — вимкни.',net:'Нетто, % від бруто',hs:'Житло, €/тиждень',dp:'Паузи за замовч., хв',goal:'Ціль на тиждень, год',
  theme:'Тема',auto:'Авто',light:'Світла',dark:'Темна',lang:'Мова',
  note:'Нетто — приблизно. Звіряй із loonstrook.',copy:'Скопіювати підсумок тижня',clear:'Очистити тиждень',sure:'Натисни ще раз, щоб очистити',
@@ -239,8 +246,8 @@ uk:{title:'Мої години',hand:'≈ На руки за тиждень',bru
  total:'Разом',pauses:'паузи',min:'хв',loc:'uk-UA'},
 pl:{title:'Moje godziny',hand:'≈ Na rękę za tydzień',bruto:'brutto',netto:'netto',house:'mieszk.',of:'z',h:'godz.',
  thisWeek:'Ten tydzień',days:['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],sd:['Pn','Wt','Śr','Cz','Pt','So','Nd'],
- work:'Roboczy',start:'Początek',end:'Koniec',pause:'Przerwy, min',same:'Jak wczoraj',worked:'Przepracowano',dayOff:'Wolne — godziny się nie liczą',
- settings:'Ustawienia',tWeek:'Tydzień',stats:'Statystyki',mHand:'≈ Na rękę za miesiąc',hours:'Godziny',daysW:'Dni pracy',byWeek:'Według tygodni',year:'Od początku roku',noData:'Brak zapisanych godzin',statNote:'Liczone według obecnej stawki i procentu netto.',noteW:'Mieszkanie odliczane za każdy przepracowany tydzień, którego czwartek wypada w tym miesiącu.',noteM:'Mieszkanie odliczane raz za miesiąc, w którym są godziny pracy.',hsPer:'Potrącane',perW:'co tydzień',perM:'co miesiąc',hsW:'Mieszkanie, €/tydz.',hsM:'Mieszkanie, €/mies.',gPay:'Wynagrodzenie',gDay:'Dzień pracy',gLook:'Wygląd',gData:'Dane',
+ work:'Roboczy',ty_work:'Praca',ty_vac:'Urlop',ty_off:'Wolne',vacMsg:'Dzień wolny opłacony godzinami urlopowymi',vacH:'Godziny urlopowe',vacP:'urlop',vp:'Przerwy w dzień urlopu, min',start:'Początek',end:'Koniec',pause:'Przerwy, min',same:'Jak wczoraj',worked:'Przepracowano',dayOff:'Wolne — godziny się nie liczą',
+ settings:'Ustawienia',satOn:'Dodatek za sobotę',satPct:'Stawka w sobotę, %',satHint:'Sobota jest płatna według wyższej stawki tylko wtedy, gdy przepracowano wszystkie dni od poniedziałku do piątku. Dzień wolny lub urlop anuluje dodatek.',satYes:'Stawka {p}% — pn–pt przepracowane',satNo:'Bez {p}%: nie wszystkie dni pn–pt przepracowane (jest wolne lub urlop)',tWeek:'Tydzień',stats:'Statystyki',mHand:'≈ Na rękę za miesiąc',hours:'Godziny',daysW:'Dni pracy',byWeek:'Według tygodni',year:'Od początku roku',noData:'Brak zapisanych godzin',statNote:'Liczone według obecnej stawki i procentu netto.',noteW:'Mieszkanie odliczane za każdy przepracowany tydzień, którego czwartek wypada w tym miesiącu.',noteM:'Mieszkanie odliczane raz za miesiąc, w którym są godziny pracy.',hsPer:'Potrącane',perW:'co tydzień',perM:'co miesiąc',hsW:'Mieszkanie, €/tydz.',hsM:'Mieszkanie, €/mies.',gPay:'Wynagrodzenie',gDay:'Dzień pracy',gLook:'Wygląd',gData:'Dane',
  rate:'Stawka brutto, €/godz.',hsOn:'Mieszkanie od agencji',hsHint:'Włącz, jeśli agencja potrąca mieszkanie z wypłaty. Jeśli mieszkasz osobno i płacisz sama — wyłącz.',net:'Netto, % brutto',hs:'Mieszkanie, €/tydz.',dp:'Przerwy domyślnie, min',goal:'Cel tygodniowy, godz.',
  theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',lang:'Język',
  note:'Netto to przybliżenie. Sprawdzaj z paskiem wypłaty (loonstrook).',copy:'Kopiuj podsumowanie tygodnia',clear:'Wyczyść tydzień',sure:'Naciśnij jeszcze raz, aby wyczyścić',
@@ -252,7 +259,7 @@ let lang=store.get('wh-lang','uk');if(!T[lang])lang='uk';
 let theme=store.get('wh-theme','auto');
 const t=k=>T[lang][k];
 const eur=n=>(n<-0.004?'−':'')+'€'+Math.abs(n).toFixed(2).replace('.',',');
-let cfg=Object.assign({rate:14.99,net:95,hs:157.5,dp:20,goal:40,hsOn:true,hsPer:'week'},store.get('wh-cfg',{}));
+let cfg=Object.assign({rate:14.99,net:95,hs:157.5,dp:20,goal:40,hsOn:true,hsPer:'week',satOn:true,satPct:150,vp:60},store.get('wh-cfg',{}));
 if(!store.get('wh-mig1499',false)){if(cfg.rate===15)cfg.rate=14.99;store.set('wh-cfg',cfg);store.set('wh-mig1499',true)}
 if(!store.get('wh-mig20',false)){if(cfg.dp===30)cfg.dp=20;store.set('wh-cfg',cfg);store.set('wh-mig20',true)}
 let off=0,week,sel=(new Date().getDay()+6)%7;
@@ -267,7 +274,12 @@ function key(m){return 'wh-'+m.toISOString().slice(0,10)}
 function fmtD(d,o){return d.toLocaleDateString(t('loc'),o||{day:'numeric',month:'short'})}
 function blank(){return [0,1,2,3,4,5,6].map(i=>({s:'',e:'',p:cfg.dp,off:i>4}))}
 function mins(v){if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m}
-function worked(d){if(d.off)return 0;const s=mins(d.s),e=mins(d.e);if(s==null||e==null)return 0;let w=e-s;if(w<0)w+=1440;return Math.max(0,w-(+d.p||0))}
+function span(d){const s=mins(d.s),e=mins(d.e);if(s==null||e==null)return 0;let w=e-s;if(w<0)w+=1440;return Math.max(0,w-(+d.p||0))}
+function worked(d){return d.off||d.vac?0:span(d)}
+function vacM(d){return d.vac&&!d.off?span(d):0}
+function paid(d){return worked(d)+vacM(d)}
+function satF(w){return cfg.satOn&&[0,1,2,3,4].every(i=>worked(w[i])>0)?(+cfg.satPct||100)/100:1}
+function payMin(w){const f=satF(w);return w.reduce((a,d,i)=>a+worked(d)*(i===5?f:1)+vacM(d),0)}
 function hm(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
 function dayDate(i){const d=monday(off);d.setDate(d.getDate()+i);return d}
 
@@ -289,13 +301,15 @@ function save(){store.set(key(monday(off)),week)}
 
 function render(){
   const today=new Date();
-  $('strip').innerHTML=week.map((d,i)=>{const dt=dayDate(i),w=worked(d);
+  $('strip').innerHTML=week.map((d,i)=>{const dt=dayDate(i),w=paid(d);
     const isT=dt.toDateString()===today.toDateString();
-    return `<button class="d${i===sel?' sel':''}${d.off?' off':''}${isT?' today':''}" data-i="${i}" aria-label="${t('days')[i]}">
+    return `<button class="d${i===sel?' sel':''}${d.off?' off':''}${d.vac&&!d.off?' vac':''}${isT?' today':''}" data-i="${i}" aria-label="${t('days')[i]}">
       <span class="n">${t('sd')[i]}</span><span class="num">${dt.getDate()}</span><span class="h">${d.off?'—':w?hm(w):''}</span></button>`}).join('');
-  const d=week[sel],w=worked(d);
+  const d=week[sel],w=paid(d),ty=d.off?'off':d.vac?'vac':'work';
   $('editor').innerHTML=`<div class="eh"><h2>${t('days')[sel]}<small>${fmtD(dayDate(sel),{day:'numeric',month:'long'})}</small></h2>
-    <button class="sw" role="switch" aria-checked="${!d.off}" data-a="off">${t('work')}<i></i></button></div>
+    </div>
+    <div class="seg dtype">${['work','vac','off'].map(v=>`<button data-a="type" data-v="${v}" aria-pressed="${ty===v}">${t('ty_'+v)}</button>`).join('')}</div>
+    ${d.vac&&!d.off?`<p class="vacmsg">${t('vacMsg')}</p>`:''}
     ${d.off?`<p class="offmsg">${t('dayOff')}</p>`:`
     <div class="times">
       <div class="tf"><label for="fs">${t('start')}</label><input id="fs" type="time" data-f="s" value="${d.s}"></div>
@@ -303,19 +317,20 @@ function render(){
     </div>
     <div class="pause"><div class="pl"><label for="fp">${t('pause')}</label><input id="fp" type="number" min="0" step="5" inputmode="numeric" data-f="p" value="${d.p}"></div>
       <button class="chip" data-a="p10">+10</button><button class="chip" data-a="p20">+20</button></div>
-    <div class="res"><span class="v">${t('worked')}<b id="dw">${w?hm(w):'0:00'}</b></span>${sel>0?`<button class="ghost" data-a="copy">${t('same')}</button>`:''}</div>`}`;
+    ${sel===5&&cfg.satOn?`<p class="sat ${satF(week)>1?'yes':''}" id="satMsg">${t(satF(week)>1?'satYes':'satNo').replace('{p}',+cfg.satPct||100)}</p>`:''}<div class="res"><span class="v">${t(d.vac?'vacH':'worked')}<b id="dw">${w?hm(w):'0:00'}</b></span>${sel>0?`<button class="ghost" data-a="copy">${t('same')}</button>`:''}</div>`}`;
   totals()}
 
 function totals(){
-  const tm=week.reduce((a,d)=>a+worked(d),0);
-  const br=tm/60*(+cfg.rate||0),nt=br*(+cfg.net||0)/100,hsWk=cfg.hsOn&&cfg.hsPer!=='month',hs=hsWk?(+cfg.hs||0):0;
+  const tm=week.reduce((a,d)=>a+paid(d),0),vm=week.reduce((a,d)=>a+vacM(d),0);$('vacP').textContent=t('vacP')+' '+hm(vm);$('vacP').hidden=!vm;
+  const br=payMin(week)/60*(+cfg.rate||0),nt=br*(+cfg.net||0)/100,hsWk=cfg.hsOn&&cfg.hsPer!=='month',hs=hsWk?(+cfg.hs||0):0;
   $('tot').textContent=hm(tm);
   $('goalTxt').textContent=t('of')+' '+(+cfg.goal||0)+' '+t('h');
   const C=364.4,p=Math.min(1,cfg.goal?tm/60/cfg.goal:0);$('arc').style.strokeDashoffset=C*(1-p);
   $('hand').textContent=eur(nt-hs);
   $('bruto').textContent=t('bruto')+' '+eur(br);$('netto').textContent=t('netto')+' '+eur(nt);$('house').textContent=t('house')+' −'+eur(hs);$('house').hidden=!hsWk;
-  const el=$('dw');if(el){el.textContent=hm(worked(week[sel]))}
-  week.forEach((d,i)=>{const b=document.querySelector(`.d[data-i="${i}"] .h`);if(b){const w=worked(d);b.textContent=d.off?'—':w?hm(w):''}})}
+  const sm=$('satMsg');if(sm){const ok=satF(week)>1;sm.className='sat'+(ok?' yes':'');sm.textContent=t(ok?'satYes':'satNo').replace('{p}',+cfg.satPct||100)}
+  const el=$('dw');if(el){el.textContent=hm(paid(week[sel]))}
+  week.forEach((d,i)=>{const b=document.querySelector(`.d[data-i="${i}"] .h`);if(b){const w=worked(d);const v=paid(d);b.textContent=d.off?'—':v?hm(v):''}})}
 
 let mOff=0;
 function weekKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^wh-\d{4}-\d{2}-\d{2}$/.test(k))out.push(k)}}catch(e){}return out}
@@ -324,27 +339,27 @@ function stats(){
   const base=new Date();base.setHours(12,0,0,0);base.setDate(1);base.setMonth(base.getMonth()+mOff);
   const Y=base.getFullYear(),M=base.getMonth();
   const mt=base.toLocaleDateString(t('loc'),{month:'long',year:'numeric'}).replace(/\s*р\.$/,'');$('monT').textContent=mt.charAt(0).toUpperCase()+mt.slice(1);
-  const cur=monday(0),wMode=cfg.hsPer!=='month',monSet=new Set();let mMin=0,days=0,yMin=0,yHs=0,weeks=[];
+  const cur=monday(0),wMode=cfg.hsPer!=='month',monSet=new Set();let mMin=0,mPay=0,days=0,yMin=0,yPay=0,yHs=0,weeks=[];
   weekKeys().forEach(k=>{const w=store.get(k,null);if(!w)return;const mon=new Date(k.slice(3)+'T12:00:00');
-    const thu=new Date(mon);thu.setDate(mon.getDate()+3);let wMin=0;
-    w.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const m=worked(d);
-      if(dt.getFullYear()===Y){yMin+=m;if(m)monSet.add(dt.getMonth())}
-      if(dt.getFullYear()===Y&&dt.getMonth()===M){mMin+=m;wMin+=m;if(m)days++}});
-    const wAll=w.reduce((a,d)=>a+worked(d),0);
+    const thu=new Date(mon);thu.setDate(mon.getDate()+3);let wMin=0,wPay=0;const f=satF(w);
+    w.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const m=paid(d),pm=worked(d)*(i===5?f:1)+vacM(d);
+      if(dt.getFullYear()===Y){yMin+=m;yPay+=pm;if(m)monSet.add(dt.getMonth())}
+      if(dt.getFullYear()===Y&&dt.getMonth()===M){mMin+=m;wMin+=m;mPay+=pm;wPay+=pm;if(worked(d))days++}});
+    const wAll=w.reduce((a,d)=>a+paid(d),0);
     if(wMode&&thu.getFullYear()===Y&&wAll&&cfg.hsOn)yHs+=+cfg.hs||0;
-    if(wMin||(thu.getFullYear()===Y&&thu.getMonth()===M))weeks.push({mon,wMin,hs:thu.getMonth()===M&&thu.getFullYear()===Y&&wAll>0});
+    if(wMin||(thu.getFullYear()===Y&&thu.getMonth()===M))weeks.push({mon,wMin,wPay,hs:thu.getMonth()===M&&thu.getFullYear()===Y&&wAll>0});
   });
   weeks.sort((a,b)=>a.mon-b.mon);
   if(!wMode&&cfg.hsOn)yHs=monSet.size*(+cfg.hs||0);
   const hsM=!cfg.hsOn?0:wMode?weeks.filter(w=>w.hs).length*(+cfg.hs||0):(mMin?(+cfg.hs||0):0);
   $('statNote').textContent=t('statNote')+(cfg.hsOn?' '+t(wMode?'noteW':'noteM'):'');
-  const {br,nt}=money(mMin);
+  const {br,nt}=money(mPay);
   $('mHand').textContent=eur(nt-hsM);$('mH').textContent=hm(mMin);$('mD').textContent=days;$('mB').textContent=eur(br);$('mN').textContent=eur(nt);
   const mx=Math.max(1,...weeks.map(w=>w.wMin));
   const shown=weeks.filter(w=>w.wMin);
   $('mW').innerHTML=shown.length?shown.map(w=>{const s2=new Date(w.mon);s2.setDate(w.mon.getDate()+6);
-    return `<li><div class="top2"><span>${fmtD(w.mon)} – ${fmtD(s2)}</span><span>${hm(w.wMin)} · ${eur(money(w.wMin).nt)}</span></div><div class="bar"><i style="width:${(w.wMin/mx*100).toFixed(1)}%"></i></div></li>`}).join(''):`<li class="empty">${t('noData')}</li>`;
-  const y=money(yMin);$('yH').textContent=Y+': '+hm(yMin)+' '+t('h');$('yN').textContent='≈ '+eur(y.nt-yHs);
+    return `<li><div class="top2"><span>${fmtD(w.mon)} – ${fmtD(s2)}</span><span>${hm(w.wMin)} · ${eur(money(w.wPay).nt)}</span></div><div class="bar"><i style="width:${(w.wMin/mx*100).toFixed(1)}%"></i></div></li>`}).join(''):`<li class="empty">${t('noData')}</li>`;
+  const y=money(yPay);$('yH').textContent=Y+': '+hm(yMin)+' '+t('h');$('yN').textContent='≈ '+eur(y.nt-yHs);
 }
 $('mPrev').onclick=()=>{mOff--;stats()};$('mNext').onclick=()=>{mOff++;stats()};
 
@@ -352,7 +367,7 @@ $('strip').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)ret
 $('editor').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;
   week[sel][f]=f==='p'?(+e.target.value||0):e.target.value;save();totals()});
 $('editor').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=week[sel];
-  if(a==='off')d.off=!d.off;
+  if(a==='type'){const v=b.dataset.v;if(v==='off'){if(d.vac){d.s='';d.e='';d.p=cfg.dp}d.off=true;d.vac=false}else if(v==='vac'){if(!d.vac||d.off){d.s='07:00';d.e='17:00';d.p=+cfg.vp||0}d.off=false;d.vac=true}else{if(d.vac){d.s='';d.e='';d.p=cfg.dp}d.off=false;d.vac=false}}
   else if(a==='p10')d.p=(+d.p||0)+10;
   else if(a==='p20')d.p=(+d.p||0)+20;
   else if(a==='copy'){let j=sel-1;while(j>=0&&week[j].off)j--;if(j>=0){d.s=week[j].s;d.e=week[j].e;d.p=week[j].p}}
@@ -371,10 +386,13 @@ document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
 
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
 const show=(k,v)=>k==='rate'||k==='hs'?String(v).replace('.',','):v;
-['rate','net','hs','dp','goal'].forEach(k=>{const el=$(k);el.value=show(k,cfg[k]);
-  el.addEventListener('input',()=>{cfg[k]=num(el.value);store.set('wh-cfg',cfg);if(k==='dp'){week.forEach(d=>{if(!d.s&&!d.e)d.p=cfg.dp});save();render()}else totals()});
+['rate','net','hs','dp','vp','goal','satPct'].forEach(k=>{const el=$(k);el.value=show(k,cfg[k]);
+  el.addEventListener('input',()=>{cfg[k]=num(el.value);store.set('wh-cfg',cfg);if(k==='satPct'){render();return}if(k==='dp'){week.forEach(d=>{if(!d.s&&!d.e)d.p=cfg.dp});save();render()}else totals()});
   el.addEventListener('change',()=>toast(t('saved')))});
 
+function applySat(){$('satOn').setAttribute('aria-checked',cfg.satOn);$('satRow').hidden=!cfg.satOn}
+$('satOn').onclick=()=>{cfg.satOn=!cfg.satOn;store.set('wh-cfg',cfg);applySat();render();toast(t('saved'))};
+applySat();
 function applyHs(){$('hsOn').setAttribute('aria-checked',cfg.hsOn);$('hsRow').hidden=!cfg.hsOn;$('hsPerRow').hidden=!cfg.hsOn;
   document.querySelectorAll('#segPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(cfg.hsPer||'week')));
   $('hsLab').textContent=t(cfg.hsPer==='month'?'hsM':'hsW')}
@@ -387,7 +405,7 @@ $('clear').onclick=()=>{const b=$('clear');
   else{b.dataset.c=1;b.textContent=t('sure');setTimeout(()=>{b.textContent=t('clear');delete b.dataset.c},3000)}};
 
 $('copy').onclick=async()=>{
-  const lines=week.map((d,i)=>{const w=worked(d);return w?`${t('days')[i]}: ${d.s}–${d.e}, ${t('pauses')} ${d.p} ${t('min')} → ${hm(w)}`:null}).filter(Boolean);
+  const lines=week.map((d,i)=>{const w=paid(d);return w?`${t('days')[i]}${d.vac?' ('+t('vacP')+')':''}: ${d.s}–${d.e}, ${t('pauses')} ${d.p} ${t('min')} → ${hm(w)}`:null}).filter(Boolean);
   const txt=[fmtD(monday(off))+' – '+fmtD(dayDate(6)),...lines,`${t('total')}: ${$('tot').textContent}`,
     `${t('bruto')} ${$('bruto').textContent.split(' ').pop()} · ${t('netto')} ${$('netto').textContent.split(' ').pop()} ${cfg.hsOn&&cfg.hsPer!=='month'?' · '+t('house')+' −'+eur(+cfg.hs||0):''} · ${t('hand')}: ${$('hand').textContent}`].join('\n');
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('fail'))}};
