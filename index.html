@@ -1,445 +1,400 @@
 <!DOCTYPE html>
 <html lang="uk">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Мої робочі години</title>
-  <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#2c2878">
-  <link rel="icon" type="image/png" href="icon-192.png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Години">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;500;600&display=swap"
-    rel="stylesheet">
-  <style>
-    /* VOICE: спокійний робочий інструмент, як картка табеля на стіні цеху
-   IDEA: тижнева картка табеля (prikkaart) — 7 рядків днів, підсумок унизу як штамп
-   PICTURE: сама картка днів + великий підсумок годин і грошей зверху
-   COLOUR and TYPE: гортензієво-синій фон, листяно-зелений, рожевий акцент; Outfit + Inter
-   LAYOUT: одна колонка до 760px; підсумок, тиждень, дні, налаштування */
-    :root {
-      color-scheme: light dark;
-      --bg: light-dark(#f4f2fb, #12111f);
-      --card: light-dark(#ffffff, #1c1a2e);
-      --ink: light-dark(#1b1834, #ece9fb);
-      --mut: light-dark(#625d84, #a7a2c8);
-      --line: light-dark(#e1ddf2, #2e2b48);
-      --blue: light-dark(#3f3a9e, #8f89f0);
-      --deep: light-dark(#2c2878, #26225e);
-      --leaf: light-dark(#2f7a4f, #6fcf97);
-      --pink: light-dark(#d9468f, #ff7ab8)
-    }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мої робочі години</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a0a0c">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Години">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script>try{const t=JSON.parse(localStorage.getItem('wh-theme'));if(t&&t!=='auto')document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* VOICE: сучасний iOS-застосунок — спокійний, чистий, з одним яскравим акцентом
+   IDEA: календарна стрічка тижня + картка-підсумок з кільцем прогресу, як фітнес-трекер
+   PICTURE: кільце годин до тижневої цілі на градієнтній картці
+   COLOUR and TYPE: синій, жовтий, чорний; Manrope
+   LAYOUT: одна колонка, нижня панель вкладок, згруповані налаштування як в iOS */
+:root{--bg:#f3f4f7;--card:#ffffff;--card2:#f2f4f8;--ink:#111214;--mut:#767884;--line:rgba(60,60,67,.12);
+--acc:#1f5eff;--accInk:#ffffff;--acc2:#ffb800;--ok:#1f5eff;--glass:rgba(255,255,255,.78);--shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(30,20,80,.06);color-scheme:light}
+:root[data-theme=dark]{--bg:#0a0a0c;--card:#17181c;--card2:#212228;--ink:#f4f4f6;--mut:#9b9ca6;--line:rgba(255,255,255,.08);
+--acc:#ffc83d;--accInk:#111214;--acc2:#4d8bff;--ok:#ffc83d;--glass:rgba(14,14,17,.8);--shadow:none;color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0a0a0c;--card:#17181c;--card2:#212228;--ink:#f4f4f6;--mut:#9b9ca6;--line:rgba(255,255,255,.08);
+--acc:#ffc83d;--accInk:#111214;--acc2:#4d8bff;--ok:#ffc83d;--glass:rgba(14,14,17,.8);--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Manrope,system-ui,-apple-system,sans-serif;overflow-x:clip;transition:background .3s}
+.sb{position:fixed;inset:0 0 auto;height:env(safe-area-inset-top);background:var(--bg);z-index:30}
+.wrap{max-width:600px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(96px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 16px}
+.top h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
+.ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer}
+.ib svg{width:22px;height:22px}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.view[hidden]{display:none}
 
-    :root[data-theme=light] {
-      color-scheme: light
-    }
+/* hero */
+.hero{border-radius:28px;padding:20px;color:#fff;background:radial-gradient(90% 120% at 100% 0%,rgba(255,200,61,.55) 0%,transparent 50%),linear-gradient(150deg,#0a1a4f,#123399 55%,#1f5eff);display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center;box-shadow:0 16px 40px -18px rgba(31,94,255,.65)}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:rgba(255,255,255,.2)}
+.ring .fg{stroke:#ffc83d;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.ring small{font-size:12px;opacity:.85;margin-top:4px}
+.hero .lab{font-size:13px;opacity:.85}
+.hero .hand{color:#ffd75e;font-size:clamp(30px,9vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap;margin:2px 0 10px}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{background:rgba(255,255,255,.16);border-radius:999px;padding:5px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
 
-    :root[data-theme=dark] {
-      color-scheme: dark
-    }
+/* week */
+.wk{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
+.wk .t{font-weight:700;font-size:17px}
+.wk .t small{display:block;font-size:13px;color:var(--mut);font-weight:600}
+.wk .nav{display:flex;gap:8px}
+.strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.d{border:0;background:var(--card);border-radius:18px;padding:10px 0 9px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow);min-height:76px;transition:transform .15s,background .2s}
+.d:active{transform:scale(.95)}
+.d .n{font-size:12px;color:var(--mut);font-weight:700;text-transform:capitalize}
+.d .num{font-size:18px;font-weight:800}
+.d .h{font-size:11px;font-weight:700;color:var(--ok);min-height:14px;font-variant-numeric:tabular-nums}
+.d.off .h{color:var(--mut)}
+.d.today .num{color:var(--acc)}
+.d.sel{background:var(--acc);color:var(--accInk)}.d.sel .n,.d.sel .h,.d.sel .num{color:var(--accInk)}
 
-    * {
-      box-sizing: border-box;
-      min-width: 0
-    }
+/* editor */
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:14px;box-shadow:var(--shadow)}
+.eh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.eh h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.01em;text-transform:capitalize}
+.eh h2 small{display:block;font-size:13px;color:var(--mut);font-weight:600;text-transform:none}
+.sw{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--mut);border:0;background:none;padding:0;min-height:44px}
+.sw i{width:51px;height:31px;border-radius:999px;background:var(--card2);position:relative;transition:background .2s;flex:none;box-shadow:inset 0 0 0 1px var(--line)}
+.sw i::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2);transition:transform .2s}
+.sw[aria-checked=true] i{background:var(--ok)}.sw[aria-checked=true] i::after{transform:translateX(20px)}
+.times{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.tf{background:var(--card2);border-radius:18px;padding:10px 14px 8px}
+.tf label{display:block;font-size:12.5px;font-weight:700;color:var(--mut)}
+.tf input{display:block;width:100%;border:0;background:transparent;color:var(--ink);font:800 26px/1.2 Manrope,sans-serif;padding:2px 0;height:44px;-webkit-appearance:none;appearance:none;letter-spacing:-.01em}
+.tf input::-webkit-date-and-time-value{text-align:left}
+.tf input::-webkit-calendar-picker-indicator{opacity:.4}
+.pause{display:flex;align-items:center;gap:10px;margin-top:10px;background:var(--card2);border-radius:18px;padding:10px 10px 10px 14px}
+.pause .pl{flex:1}
+.pause label{display:block;font-size:12.5px;font-weight:700;color:var(--mut)}
+.pause input{width:100%;border:0;background:transparent;color:var(--ink);font:800 24px/1.2 Manrope,sans-serif;padding:0;height:34px;-webkit-appearance:none;appearance:none}
+.chip{border:0;border-radius:14px;min-height:44px;padding:0 16px;font-weight:700;font-size:15px;background:var(--card);color:var(--acc);box-shadow:var(--shadow)}
+.res{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.res .v{font-size:15px;color:var(--mut);font-weight:600}
+.res .v b{color:var(--ink);font-size:22px;font-weight:800;margin-left:4px}
+.ghost{border:0;background:none;color:var(--acc);font-weight:700;font-size:15px;min-height:44px;padding:0 4px}
+.offmsg{color:var(--mut);margin:14px 0 2px;font-weight:600}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.5 Inter, system-ui, sans-serif;
-      overflow-x: clip
-    }
+/* settings */
+.gh{font-size:13px;font-weight:700;color:var(--mut);margin:22px 16px 8px;text-transform:uppercase;letter-spacing:.04em}
+.group{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:6px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.row[hidden]{display:none}.pill[hidden]{display:none}
+.row label,.row span{font-size:16px;font-weight:600}
+.row input{width:96px;text-align:right;border:0;background:transparent;color:var(--acc);font:700 17px Manrope,sans-serif;height:44px;padding:0;-webkit-appearance:none;appearance:none}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:12px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:9px;min-height:36px;padding:0 12px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.act{width:100%;border:0;background:none;text-align:left;min-height:56px;padding:0 16px;font-weight:700;font-size:16px;color:var(--acc);border-bottom:1px solid var(--line)}
+.act:last-child{border:0}.act.red{color:#e5484d}
+.foot{font-size:13px;color:var(--mut);margin:10px 16px 0}
 
-    .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: calc(16px + env(safe-area-inset-top)) max(4vw, 14px, env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) max(4vw, 14px, env(safe-area-inset-left))
-    }
-
-    h1 {
-      font: 700 28px/1.1 Outfit, sans-serif;
-      margin: 8px 0 14px
-    }
-
-    h2 {
-      font: 600 18px/1.2 Outfit, sans-serif;
-      margin: 0 0 10px
-    }
-
-    .sum {
-      background: var(--deep);
-      color: #fff;
-      border-radius: 20px;
-      padding: 20px;
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: 16px;
-      position: relative;
-      overflow: hidden
-    }
-
-    .sum::after {
-      content: "";
-      position: absolute;
-      right: -40px;
-      top: -40px;
-      width: 160px;
-      height: 160px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #ff9ccc 0 18%, #d9468f 19% 34%, transparent 35%), radial-gradient(circle at 65% 60%, #b7b2ff 0 16%, #6c64e0 17% 32%, transparent 33%);
-      opacity: .5;
-      pointer-events: none
-    }
-
-    .big {
-      font: 700 clamp(40px, 11vw, 60px)/1 Outfit, sans-serif;
-      white-space: nowrap
-    }
-
-    .lab {
-      font-size: 13px;
-      opacity: .8
-    }
-
-    .money div {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 5px 0;
-      border-bottom: 1px solid rgba(255, 255, 255, .15);
-      font-variant-numeric: tabular-nums
-    }
-
-    .money div:last-child {
-      border: 0;
-      font: 700 22px Outfit, sans-serif;
-      color: #ffc2e0
-    }
-
-    .money span {
-      white-space: nowrap
-    }
-
-    .week {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 18px 0 10px
-    }
-
-    .week b {
-      font: 600 17px Outfit, sans-serif;
-      text-align: center
-    }
-
-    button {
-      font: inherit;
-      font-size: 15px;
-      min-height: 44px;
-      border-radius: 12px;
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--ink);
-      padding: 0 14px;
-      cursor: pointer
-    }
-
-    button:focus-visible,
-    input:focus-visible {
-      outline: 3px solid var(--pink);
-      outline-offset: 2px
-    }
-
-    .day {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 10px
-    }
-
-    .day.off {
-      opacity: .55
-    }
-
-    .dh {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px
-    }
-
-    .dh strong {
-      font: 600 17px Outfit, sans-serif
-    }
-
-    .dh .t {
-      font-variant-numeric: tabular-nums;
-      color: var(--leaf);
-      font-weight: 600;
-      white-space: nowrap
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
-      gap: 8px;
-      margin-top: 10px
-    }
-
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--mut)
-    }
-
-    input {
-      width: 100%;
-      font: inherit;
-      font-size: 16px;
-      min-height: 44px;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 0 10px
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px
-    }
-
-    .chips button {
-      min-height: 36px;
-      font-size: 14px;
-      padding: 0 10px;
-      border-radius: 999px
-    }
-
-    .tog {
-      background: transparent;
-      border: 0;
-      color: var(--blue);
-      padding: 0 4px;
-      font-weight: 600
-    }
-
-    .set {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      margin-top: 18px
-    }
-
-    .set .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
-    }
-
-    .note {
-      font-size: 13px;
-      color: var(--mut);
-      margin: 10px 0 0
-    }
-
-    .acts {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 14px
-    }
-
-    .pri {
-      background: var(--blue);
-      color: #fff;
-      border-color: transparent
-    }
-
-    #msg {
-      font-size: 14px;
-      color: var(--leaf);
-      min-height: 20px;
-      margin-top: 6px
-    }
-
-    @media(max-width:520px) {
-      .sum {
-        grid-template-columns: 1fr
-      }
-
-      .row {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)
-      }
-
-      .row .p {
-        grid-column: 1/-1
-      }
-    }
-
-    @media(prefers-reduced-motion:no-preference) {
-      .big {
-        transition: transform .25s
-      }
-
-      .bump {
-        transform: scale(1.04)
-      }
-    }
-  </style>
+/* stats */
+.mon{display:flex;align-items:center;justify-content:space-between;margin:0 2px 14px}
+.mon .t{font-weight:800;font-size:20px}
+.mhero{border-radius:28px;padding:20px;color:#fff;background:radial-gradient(90% 120% at 100% 0%,rgba(255,200,61,.5) 0%,transparent 50%),linear-gradient(150deg,#0a1a4f,#123399 55%,#1f5eff);box-shadow:0 16px 40px -18px rgba(31,94,255,.65)}
+.mhero .lab{font-size:13px;opacity:.85}
+.mhero .big{font-size:clamp(36px,11vw,46px);font-weight:800;letter-spacing:-.02em;color:#ffd75e;line-height:1.1;margin:2px 0 14px;white-space:nowrap}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tile{background:rgba(255,255,255,.12);border-radius:16px;padding:10px 12px}
+.tile small{display:block;font-size:12px;opacity:.8;font-weight:600}
+.tile b{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl{list-style:none;margin:0;padding:0}
+.wl li{padding:12px 0;border-bottom:1px solid var(--line)}
+.wl li:last-child{border:0}
+.wl .top2{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.wl .top2 span:last-child{color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:10px;border-radius:999px;background:var(--card2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--acc);transition:width .5s}
+.empty{color:var(--mut);font-weight:600;margin:6px 0}
+.yr{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.yr span:last-child{color:var(--acc);white-space:nowrap}
+/* tab bar + toast */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:var(--glass);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:1px solid var(--line)}
+.tabs div{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%;max-width:420px}
+.tab{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;font-size:11.5px;font-weight:700;color:var(--mut)}
+.tab svg{width:26px;height:26px}
+.tab[aria-current=page]{color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;pointer-events:none;transition:.25s;z-index:40;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:360px){.hero{grid-template-columns:1fr;justify-items:start}.d .n{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
-
 <body>
-  <div class="wrap">
-    <h1>Мої робочі години</h1>
+<div class="sb"></div>
+<div class="wrap">
 
-    <section class="sum" aria-live="polite">
-      <div>
-        <div class="lab">Відпрацьовано за тиждень (без пауз)</div>
-        <div class="big" id="tot">0:00</div>
-        <div class="lab" id="totDec">0 год</div>
-      </div>
-      <div class="money">
-        <div><span>Бруто</span><span id="bruto">€0,00</span></div>
-        <div><span>≈ Нетто</span><span id="netto">€0,00</span></div>
-        <div><span>− Житло</span><span id="house">€0,00</span></div>
-        <div><span>≈ На руки</span><span id="hand">€0,00</span></div>
-      </div>
-    </section>
+<section class="view" id="v-week">
+  <div class="top"><h1 data-t="title"></h1>
+    <button class="ib" id="themeBtn" aria-label="Theme"></button></div>
 
-    <div class="week">
-      <button id="prev" aria-label="Попередній тиждень">‹</button>
-      <b id="wk"></b>
-      <button id="next" aria-label="Наступний тиждень">›</button>
+  <div class="hero" aria-live="polite">
+    <div class="ring">
+      <svg viewBox="0 0 132 132"><circle class="bgc" cx="66" cy="66" r="58"/><circle class="fg" id="arc" cx="66" cy="66" r="58" stroke-dasharray="364.4" stroke-dashoffset="364.4"/></svg>
+      <div class="c"><b id="tot">0:00</b><small id="goalTxt"></small></div>
     </div>
-
-    <div id="days"></div>
-
-    <section class="set">
-      <h2>Налаштування</h2>
-      <div class="row">
-        <div><label for="rate">Ставка бруто, € за годину</label><input id="rate" type="number" step="0.01"
-            inputmode="decimal"></div>
-        <div><label for="net">Нетто, % від бруто (приблизно)</label><input id="net" type="number" step="1"
-            inputmode="numeric"></div>
-        <div><label for="hs">Утримання за житло, € / тиждень</label><input id="hs" type="number" step="0.01"
-            inputmode="decimal"></div>
-        <div><label for="dp">Паузи за замовчуванням, хв / день</label><input id="dp" type="number" step="5"
-            inputmode="numeric"></div>
-      </div>
-      <p class="note">Ставка 15 € — лише приклад, впиши свою з контракту або loonstrook. Нетто — грубе наближення: точна
-        сума залежить від податку, loonheffingskorting, відпускних (vakantiegeld) і доплат, тож звіряй з payslip.</p>
-      <div class="acts">
-        <button class="pri" id="copy">Скопіювати підсумок</button>
-        <button id="clear">Очистити тиждень</button>
-      </div>
-      <div id="msg"></div>
-    </section>
+    <div>
+      <div class="lab" data-t="hand"></div>
+      <div class="hand" id="hand">€0,00</div>
+      <div class="pills"><span class="pill" id="bruto"></span><span class="pill" id="netto"></span><span class="pill" id="house"></span></div>
+    </div>
   </div>
 
-  <script>
-    {
-      const DAYS = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'Пʼятниця', 'Субота', 'Неділя'];
-      const $ = id => document.getElementById(id);
-      const eur = n => '€' + n.toFixed(2).replace('.', ',');
-      const store = {get(k, d) {try {const v = localStorage.getItem(k); return v ? JSON.parse(v) : d} catch (e) {return d} }, set(k, v) {try {localStorage.setItem(k, JSON.stringify(v))} catch (e) { } } };
+  <div class="wk">
+    <div class="t" id="wkT"></div>
+    <div class="nav"><button class="ib" id="prev" aria-label="‹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="ib" id="next" aria-label="›"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div>
+  </div>
+  <div class="strip" id="strip"></div>
+  <div class="card" id="editor"></div>
+</section>
 
-      let cfg = store.get('wh-cfg', {rate: 15, net: 85, hs: 157.5, dp: 30});
-      let off = 0, week;
+<section class="view" id="v-stat" hidden>
+  <div class="top"><h1 data-t="stats"></h1></div>
+  <div class="mon"><div class="t" id="monT"></div>
+    <div class="nav" style="display:flex;gap:8px"><button class="ib" id="mPrev" aria-label="‹"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button class="ib" id="mNext" aria-label="›"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
+  <div class="mhero"><div class="lab" data-t="mHand"></div><div class="big" id="mHand">€0,00</div>
+    <div class="tiles"><div class="tile"><small data-t="hours"></small><b id="mH">0:00</b></div><div class="tile"><small data-t="daysW"></small><b id="mD">0</b></div>
+    <div class="tile"><small data-t="bruto"></small><b id="mB">€0,00</b></div><div class="tile"><small data-t="netto"></small><b id="mN">€0,00</b></div></div></div>
+  <div class="gh" data-t="byWeek"></div>
+  <div class="card" style="margin-top:0;padding:6px 18px"><ul class="wl" id="mW"></ul></div>
+  <div class="gh" data-t="year"></div>
+  <div class="card" style="margin-top:0"><div class="yr"><span id="yH"></span><span id="yN"></span></div></div>
+  <p class="foot" id="statNote"></p>
+</section>
 
-      function monday(o) {const d = new Date(); d.setHours(12, 0, 0, 0); const w = (d.getDay() + 6) % 7; d.setDate(d.getDate() - w + o * 7); return d}
-      function key(m) {return 'wh-' + m.toISOString().slice(0, 10)}
-      function fmtD(d) {return d.toLocaleDateString('uk-UA', {day: 'numeric', month: 'short'})}
-      function blank() {return DAYS.map((_, i) => ({s: '', e: '', p: cfg.dp, off: i > 4}))}
-      function mins(t) {if (!t) return null; const [h, m] = t.split(':').map(Number); return h * 60 + m}
-      function worked(d) {if (d.off) return 0; const s = mins(d.s), e = mins(d.e); if (s == null || e == null) return 0; let w = e - s; if (w < 0) w += 1440; return Math.max(0, w - (+d.p || 0))}
-      function hm(m) {return Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')}
+<section class="view" id="v-set" hidden>
+  <div class="top"><h1 data-t="settings"></h1></div>
+  <div class="gh" data-t="gPay"></div>
+  <div class="group">
+    <div class="row"><label for="rate" data-t="rate"></label><input id="rate" type="text" inputmode="decimal" autocomplete="off"></div>
+    <div class="row"><label for="net" data-t="net"></label><input id="net" type="number" step="1" inputmode="numeric"></div>
+    <div class="row"><span data-t="hsOn"></span><button class="sw" role="switch" id="hsOn" aria-checked="true"><i></i></button></div>
+    <div class="row" id="hsPerRow"><span data-t="hsPer"></span><div class="seg" id="segPer"><button data-v="week" data-t="perW"></button><button data-v="month" data-t="perM"></button></div></div>
+    <div class="row" id="hsRow"><label for="hs" id="hsLab"></label><input id="hs" type="text" inputmode="decimal" autocomplete="off"></div>
+  </div>
+  <p class="foot"><span data-t="hsHint"></span> <span data-t="note"></span></p>
+  <div class="gh" data-t="gDay"></div>
+  <div class="group">
+    <div class="row"><label for="dp" data-t="dp"></label><input id="dp" type="number" step="5" inputmode="numeric"></div>
+    <div class="row"><label for="goal" data-t="goal"></label><input id="goal" type="number" step="1" inputmode="numeric"></div>
+  </div>
+  <div class="gh" data-t="gLook"></div>
+  <div class="group">
+    <div class="row"><span data-t="theme"></span><div class="seg" id="segTheme"><button data-v="auto" data-t="auto"></button><button data-v="light" data-t="light"></button><button data-v="dark" data-t="dark"></button></div></div>
+    <div class="row"><span data-t="lang"></span><div class="seg" id="segLang"><button data-v="uk">UA</button><button data-v="pl">PL</button></div></div>
+  </div>
+  <div class="gh" data-t="gData"></div>
+  <div class="group">
+    <button class="act" id="copy" data-t="copy"></button>
+    <button class="act red" id="clear" data-t="clear"></button>
+  </div>
+  <p class="foot" data-t="saved2"></p>
+</section>
+</div>
 
-      function load() {
-        const m = monday(off); week = store.get(key(m), null) || blank();
-        const sun = new Date(m); sun.setDate(m.getDate() + 6);
-        $('wk').textContent = (off === 0 ? 'Цей тиждень · ' : '') + fmtD(m) + ' – ' + fmtD(sun); render()
-      }
-      function save() {store.set(key(monday(off)), week)}
+<nav class="tabs"><div>
+  <button class="tab" data-v="week" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg><span data-t="tWeek"></span></button>
+  <button class="tab" data-v="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span data-t="stats"></span></button>
+  <button class="tab" data-v="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span data-t="settings"></span></button>
+</div></nav>
+<div class="toast" id="toast"></div>
 
-      function render() {
-        const m = monday(off);
-        $('days').innerHTML = week.map((d, i) => {
-          const dt = new Date(m); dt.setDate(m.getDate() + i); const w = worked(d);
-          return `<div class="day${d.off ? ' off' : ''}" data-i="${i}">
-      <div class="dh"><strong>${DAYS[i]} <span class="lab" style="font:400 13px Inter">${fmtD(dt)}</span></strong>
-        <span><span class="t" id="t${i}">${w ? hm(w) + ' год' : ''}</span>
-        <button class="tog" data-a="off">${d.off ? 'Робочий' : 'Вихідний'}</button></span></div>
-      ${d.off ? '' : `<div class="row">
-        <div><label for="s${i}">Початок</label><input id="s${i}" type="time" data-f="s" value="${d.s}"></div>
-        <div><label for="e${i}">Кінець</label><input id="e${i}" type="time" data-f="e" value="${d.e}"></div>
-        <div class="p"><label for="p${i}">Паузи, хв</label><input id="p${i}" type="number" min="0" step="5" inputmode="numeric" data-f="p" value="${d.p}"></div>
-      </div>
-      <div class="chips"><button data-a="p0">0</button><button data-a="p15">+15</button><button data-a="p30">+30</button><button data-a="copy">як учора</button></div>`}
-    </div>`}).join('');
-        totals()
-      }
+<script>
+{
+const T={
+uk:{title:'Мої години',hand:'≈ На руки за тиждень',bruto:'бруто',netto:'нетто',house:'житло',of:'з',h:'год',
+ thisWeek:'Цей тиждень',days:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],sd:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],
+ work:'Робочий',start:'Початок',end:'Кінець',pause:'Паузи, хв',same:'Як учора',worked:'Відпрацьовано',dayOff:'Вихідний — години не рахуються',
+ settings:'Налаштування',tWeek:'Тиждень',stats:'Статистика',mHand:'≈ На руки за місяць',hours:'Години',daysW:'Робочих днів',byWeek:'По тижнях',year:'З початку року',noData:'Немає записаних годин',statNote:'Рахується за поточною ставкою й відсотком нетто.',noteW:'Житло віднімається за кожен робочий тиждень, четвер якого припадає на цей місяць.',noteM:'Житло віднімається один раз за місяць, у якому є робочі години.',hsPer:'Утримують',perW:'щотижня',perM:'щомісяця',hsW:'Житло, €/тиждень',hsM:'Житло, €/місяць',gPay:'Зарплата',gDay:'Робочий день',gLook:'Вигляд',gData:'Дані',
+ rate:'Ставка бруто, €/год',hsOn:'Житло від агенції',hsHint:'Увімкни, якщо агенція вираховує житло із зарплати. Якщо живеш окремо й платиш сама — вимкни.',net:'Нетто, % від бруто',hs:'Житло, €/тиждень',dp:'Паузи за замовч., хв',goal:'Ціль на тиждень, год',
+ theme:'Тема',auto:'Авто',light:'Світла',dark:'Темна',lang:'Мова',
+ note:'Нетто — приблизно. Звіряй із loonstrook.',copy:'Скопіювати підсумок тижня',clear:'Очистити тиждень',sure:'Натисни ще раз, щоб очистити',
+ cleared:'Тиждень очищено',copied:'Скопійовано',fail:'Не вдалося скопіювати',saved:'Збережено',saved2:'Усе зберігається автоматично на цьому пристрої.',
+ total:'Разом',pauses:'паузи',min:'хв',loc:'uk-UA'},
+pl:{title:'Moje godziny',hand:'≈ Na rękę za tydzień',bruto:'brutto',netto:'netto',house:'mieszk.',of:'z',h:'godz.',
+ thisWeek:'Ten tydzień',days:['Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela'],sd:['Pn','Wt','Śr','Cz','Pt','So','Nd'],
+ work:'Roboczy',start:'Początek',end:'Koniec',pause:'Przerwy, min',same:'Jak wczoraj',worked:'Przepracowano',dayOff:'Wolne — godziny się nie liczą',
+ settings:'Ustawienia',tWeek:'Tydzień',stats:'Statystyki',mHand:'≈ Na rękę za miesiąc',hours:'Godziny',daysW:'Dni pracy',byWeek:'Według tygodni',year:'Od początku roku',noData:'Brak zapisanych godzin',statNote:'Liczone według obecnej stawki i procentu netto.',noteW:'Mieszkanie odliczane za każdy przepracowany tydzień, którego czwartek wypada w tym miesiącu.',noteM:'Mieszkanie odliczane raz za miesiąc, w którym są godziny pracy.',hsPer:'Potrącane',perW:'co tydzień',perM:'co miesiąc',hsW:'Mieszkanie, €/tydz.',hsM:'Mieszkanie, €/mies.',gPay:'Wynagrodzenie',gDay:'Dzień pracy',gLook:'Wygląd',gData:'Dane',
+ rate:'Stawka brutto, €/godz.',hsOn:'Mieszkanie od agencji',hsHint:'Włącz, jeśli agencja potrąca mieszkanie z wypłaty. Jeśli mieszkasz osobno i płacisz sama — wyłącz.',net:'Netto, % brutto',hs:'Mieszkanie, €/tydz.',dp:'Przerwy domyślnie, min',goal:'Cel tygodniowy, godz.',
+ theme:'Motyw',auto:'Auto',light:'Jasny',dark:'Ciemny',lang:'Język',
+ note:'Netto to przybliżenie. Sprawdzaj z paskiem wypłaty (loonstrook).',copy:'Kopiuj podsumowanie tygodnia',clear:'Wyczyść tydzień',sure:'Naciśnij jeszcze raz, aby wyczyścić',
+ cleared:'Tydzień wyczyszczony',copied:'Skopiowano',fail:'Nie udało się skopiować',saved:'Zapisano',saved2:'Wszystko zapisuje się automatycznie na tym urządzeniu.',
+ total:'Razem',pauses:'przerwy',min:'min',loc:'pl-PL'}};
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let lang=store.get('wh-lang','uk');if(!T[lang])lang='uk';
+let theme=store.get('wh-theme','auto');
+const t=k=>T[lang][k];
+const eur=n=>(n<-0.004?'−':'')+'€'+Math.abs(n).toFixed(2).replace('.',',');
+let cfg=Object.assign({rate:14.99,net:95,hs:157.5,dp:20,goal:40,hsOn:true,hsPer:'week'},store.get('wh-cfg',{}));
+if(!store.get('wh-mig1499',false)){if(cfg.rate===15)cfg.rate=14.99;store.set('wh-cfg',cfg);store.set('wh-mig1499',true)}
+if(!store.get('wh-mig20',false)){if(cfg.dp===30)cfg.dp=20;store.set('wh-cfg',cfg);store.set('wh-mig20',true)}
+let off=0,week,sel=(new Date().getDay()+6)%7;
 
-      function totals() {
-        const t = week.reduce((a, d) => a + worked(d), 0);
-        const br = t / 60 * (+cfg.rate || 0), nt = br * (+cfg.net || 0) / 100, hs = +cfg.hs || 0;
-        $('tot').textContent = hm(t);
-        $('totDec').textContent = (t / 60).toFixed(2).replace('.', ',') + ' год';
-        $('bruto').textContent = eur(br); $('netto').textContent = eur(nt);
-        $('house').textContent = '−' + eur(hs); $('hand').textContent = eur(nt - hs);
-        week.forEach((d, i) => {const el = $('t' + i); if (el) {const w = worked(d); el.textContent = w ? hm(w) + ' год' : ''} });
-        const b = $('tot'); b.classList.add('bump'); setTimeout(() => b.classList.remove('bump'), 250)
-      }
+const icons={auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17A8.5 8.5 0 0 0 12 3.5z" fill="currentColor"/></svg>',
+ light:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>',
+ dark:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
 
-      $('days').addEventListener('input', e => {
-        const f = e.target.dataset.f; if (!f) return;
-        const i = +e.target.closest('.day').dataset.i; week[i][f] = f === 'p' ? (+e.target.value || 0) : e.target.value; save(); totals()
-      });
-      $('days').addEventListener('click', e => {
-        const a = e.target.dataset.a; if (!a) return;
-        const i = +e.target.closest('.day').dataset.i, d = week[i];
-        if (a === 'off') d.off = !d.off;
-        else if (a === 'p0') d.p = 0;
-        else if (a === 'p15') d.p = (+d.p || 0) + 15;
-        else if (a === 'p30') d.p = (+d.p || 0) + 30;
-        else if (a === 'copy') {let j = i - 1; while (j >= 0 && week[j].off) j--; if (j >= 0) {d.s = week[j].s; d.e = week[j].e; d.p = week[j].p} }
-        save(); render()
-      });
+let tt;function toast(m){const el=$('toast');el.textContent=m;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),1400)}
+function monday(o){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7+o*7);return d}
+function key(m){return 'wh-'+m.toISOString().slice(0,10)}
+function fmtD(d,o){return d.toLocaleDateString(t('loc'),o||{day:'numeric',month:'short'})}
+function blank(){return [0,1,2,3,4,5,6].map(i=>({s:'',e:'',p:cfg.dp,off:i>4}))}
+function mins(v){if(!v)return null;const[h,m]=v.split(':').map(Number);return h*60+m}
+function worked(d){if(d.off)return 0;const s=mins(d.s),e=mins(d.e);if(s==null||e==null)return 0;let w=e-s;if(w<0)w+=1440;return Math.max(0,w-(+d.p||0))}
+function hm(m){return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}
+function dayDate(i){const d=monday(off);d.setDate(d.getDate()+i);return d}
 
-      $('prev').onclick = () => {off--; load()};
-      $('next').onclick = () => {off++; load()};
+function applyTheme(){const r=document.documentElement;if(theme==='auto')delete r.dataset.theme;else r.dataset.theme=theme;
+  $('themeBtn').innerHTML=icons[theme];
+  document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===theme));
+  const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name=theme-color]').content=dark?'#0a0a0c':'#f3f4f7'}
+function applyLang(){if(typeof applyHs==='function')setTimeout(applyHs);if(typeof stats==='function'&&!$('v-stat').hidden)setTimeout(stats);document.documentElement.lang=lang;document.title=t('title');
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  document.querySelectorAll('#segLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
+  load()}
 
-      [['rate', 'rate'], ['net', 'net'], ['hs', 'hs'], ['dp', 'dp']].forEach(([id, k]) => {
-        const el = $(id); el.value = cfg[k];
-        el.addEventListener('input', () => {cfg[k] = el.value === '' ? 0 : +el.value; store.set('wh-cfg', cfg); totals()})
-      });
+function load(){week=store.get(key(monday(off)),null)||blank();week.forEach(d=>{if(!d.s&&!d.e)d.p=cfg.dp});
+  const m=monday(off),s=dayDate(6);
+  $('wkT').innerHTML=fmtD(m)+' – '+fmtD(s)+'<small>'+(off===0?t('thisWeek'):fmtD(m,{year:'numeric'}).split(' ').pop())+'</small>';
+  render()}
+function save(){store.set(key(monday(off)),week)}
 
-      $('clear').onclick = () => {
-        const b = $('clear');
-        if (b.dataset.c) {week = blank(); save(); render(); b.textContent = 'Очистити тиждень'; delete b.dataset.c; $('msg').textContent = 'Тиждень очищено'}
-        else {b.dataset.c = 1; b.textContent = 'Точно очистити?'; setTimeout(() => {b.textContent = 'Очистити тиждень'; delete b.dataset.c}, 3000)}
-      };
+function render(){
+  const today=new Date();
+  $('strip').innerHTML=week.map((d,i)=>{const dt=dayDate(i),w=worked(d);
+    const isT=dt.toDateString()===today.toDateString();
+    return `<button class="d${i===sel?' sel':''}${d.off?' off':''}${isT?' today':''}" data-i="${i}" aria-label="${t('days')[i]}">
+      <span class="n">${t('sd')[i]}</span><span class="num">${dt.getDate()}</span><span class="h">${d.off?'—':w?hm(w):''}</span></button>`}).join('');
+  const d=week[sel],w=worked(d);
+  $('editor').innerHTML=`<div class="eh"><h2>${t('days')[sel]}<small>${fmtD(dayDate(sel),{day:'numeric',month:'long'})}</small></h2>
+    <button class="sw" role="switch" aria-checked="${!d.off}" data-a="off">${t('work')}<i></i></button></div>
+    ${d.off?`<p class="offmsg">${t('dayOff')}</p>`:`
+    <div class="times">
+      <div class="tf"><label for="fs">${t('start')}</label><input id="fs" type="time" data-f="s" value="${d.s}"></div>
+      <div class="tf"><label for="fe">${t('end')}</label><input id="fe" type="time" data-f="e" value="${d.e}"></div>
+    </div>
+    <div class="pause"><div class="pl"><label for="fp">${t('pause')}</label><input id="fp" type="number" min="0" step="5" inputmode="numeric" data-f="p" value="${d.p}"></div>
+      <button class="chip" data-a="p10">+10</button><button class="chip" data-a="p20">+20</button></div>
+    <div class="res"><span class="v">${t('worked')}<b id="dw">${w?hm(w):'0:00'}</b></span>${sel>0?`<button class="ghost" data-a="copy">${t('same')}</button>`:''}</div>`}`;
+  totals()}
 
-      $('copy').onclick = async () => {
-        const lines = week.map((d, i) => {const w = worked(d); return w ? `${DAYS[i]}: ${d.s}–${d.e}, паузи ${d.p} хв → ${hm(w)}` : null}).filter(Boolean);
-        const txt = [$('wk').textContent, ...lines, `Разом: ${$('tot').textContent} (${$('totDec').textContent})`,
-        `Бруто ${$('bruto').textContent} · ≈нетто ${$('netto').textContent} · ≈на руки ${$('hand').textContent}`].join('\n');
-        try {await navigator.clipboard.writeText(txt); $('msg').textContent = 'Скопійовано'} catch (e) {$('msg').textContent = 'Не вдалося скопіювати'}
-      };
+function totals(){
+  const tm=week.reduce((a,d)=>a+worked(d),0);
+  const br=tm/60*(+cfg.rate||0),nt=br*(+cfg.net||0)/100,hsWk=cfg.hsOn&&cfg.hsPer!=='month',hs=hsWk?(+cfg.hs||0):0;
+  $('tot').textContent=hm(tm);
+  $('goalTxt').textContent=t('of')+' '+(+cfg.goal||0)+' '+t('h');
+  const C=364.4,p=Math.min(1,cfg.goal?tm/60/cfg.goal:0);$('arc').style.strokeDashoffset=C*(1-p);
+  $('hand').textContent=eur(nt-hs);
+  $('bruto').textContent=t('bruto')+' '+eur(br);$('netto').textContent=t('netto')+' '+eur(nt);$('house').textContent=t('house')+' −'+eur(hs);$('house').hidden=!hsWk;
+  const el=$('dw');if(el){el.textContent=hm(worked(week[sel]))}
+  week.forEach((d,i)=>{const b=document.querySelector(`.d[data-i="${i}"] .h`);if(b){const w=worked(d);b.textContent=d.off?'—':w?hm(w):''}})}
 
-      load();
-      if ('serviceWorker' in navigator) {addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))}
-    }
-  </script>
+let mOff=0;
+function weekKeys(){const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^wh-\d{4}-\d{2}-\d{2}$/.test(k))out.push(k)}}catch(e){}return out}
+function money(m){const br=m/60*(+cfg.rate||0);return{br,nt:br*(+cfg.net||0)/100}}
+function stats(){
+  const base=new Date();base.setHours(12,0,0,0);base.setDate(1);base.setMonth(base.getMonth()+mOff);
+  const Y=base.getFullYear(),M=base.getMonth();
+  const mt=base.toLocaleDateString(t('loc'),{month:'long',year:'numeric'}).replace(/\s*р\.$/,'');$('monT').textContent=mt.charAt(0).toUpperCase()+mt.slice(1);
+  const cur=monday(0),wMode=cfg.hsPer!=='month',monSet=new Set();let mMin=0,days=0,yMin=0,yHs=0,weeks=[];
+  weekKeys().forEach(k=>{const w=store.get(k,null);if(!w)return;const mon=new Date(k.slice(3)+'T12:00:00');
+    const thu=new Date(mon);thu.setDate(mon.getDate()+3);let wMin=0;
+    w.forEach((d,i)=>{const dt=new Date(mon);dt.setDate(mon.getDate()+i);const m=worked(d);
+      if(dt.getFullYear()===Y){yMin+=m;if(m)monSet.add(dt.getMonth())}
+      if(dt.getFullYear()===Y&&dt.getMonth()===M){mMin+=m;wMin+=m;if(m)days++}});
+    const wAll=w.reduce((a,d)=>a+worked(d),0);
+    if(wMode&&thu.getFullYear()===Y&&wAll&&cfg.hsOn)yHs+=+cfg.hs||0;
+    if(wMin||(thu.getFullYear()===Y&&thu.getMonth()===M))weeks.push({mon,wMin,hs:thu.getMonth()===M&&thu.getFullYear()===Y&&wAll>0});
+  });
+  weeks.sort((a,b)=>a.mon-b.mon);
+  if(!wMode&&cfg.hsOn)yHs=monSet.size*(+cfg.hs||0);
+  const hsM=!cfg.hsOn?0:wMode?weeks.filter(w=>w.hs).length*(+cfg.hs||0):(mMin?(+cfg.hs||0):0);
+  $('statNote').textContent=t('statNote')+(cfg.hsOn?' '+t(wMode?'noteW':'noteM'):'');
+  const {br,nt}=money(mMin);
+  $('mHand').textContent=eur(nt-hsM);$('mH').textContent=hm(mMin);$('mD').textContent=days;$('mB').textContent=eur(br);$('mN').textContent=eur(nt);
+  const mx=Math.max(1,...weeks.map(w=>w.wMin));
+  const shown=weeks.filter(w=>w.wMin);
+  $('mW').innerHTML=shown.length?shown.map(w=>{const s2=new Date(w.mon);s2.setDate(w.mon.getDate()+6);
+    return `<li><div class="top2"><span>${fmtD(w.mon)} – ${fmtD(s2)}</span><span>${hm(w.wMin)} · ${eur(money(w.wMin).nt)}</span></div><div class="bar"><i style="width:${(w.wMin/mx*100).toFixed(1)}%"></i></div></li>`}).join(''):`<li class="empty">${t('noData')}</li>`;
+  const y=money(yMin);$('yH').textContent=Y+': '+hm(yMin)+' '+t('h');$('yN').textContent='≈ '+eur(y.nt-yHs);
+}
+$('mPrev').onclick=()=>{mOff--;stats()};$('mNext').onclick=()=>{mOff++;stats()};
+
+$('strip').addEventListener('click',e=>{const b=e.target.closest('.d');if(!b)return;sel=+b.dataset.i;render()});
+$('editor').addEventListener('input',e=>{const f=e.target.dataset.f;if(!f)return;
+  week[sel][f]=f==='p'?(+e.target.value||0):e.target.value;save();totals()});
+$('editor').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,d=week[sel];
+  if(a==='off')d.off=!d.off;
+  else if(a==='p10')d.p=(+d.p||0)+10;
+  else if(a==='p20')d.p=(+d.p||0)+20;
+  else if(a==='copy'){let j=sel-1;while(j>=0&&week[j].off)j--;if(j>=0){d.s=week[j].s;d.e=week[j].e;d.p=week[j].p}}
+  save();render()});
+
+$('prev').onclick=()=>{off--;sel=0;load()};
+$('next').onclick=()=>{off++;sel=0;load()};
+$('themeBtn').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('wh-theme',theme);applyTheme();toast(t(theme))};
+document.querySelectorAll('#segTheme button').forEach(b=>b.onclick=()=>{theme=b.dataset.v;store.set('wh-theme',theme);applyTheme();toast(t('saved'))});
+document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>{lang=b.dataset.v;store.set('wh-lang',lang);applyLang();toast(t('saved'))});
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
+
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','page');
+  $('v-week').hidden=b.dataset.v!=='week';$('v-set').hidden=b.dataset.v!=='set';$('v-stat').hidden=b.dataset.v!=='stat';if(b.dataset.v==='stat')stats();scrollTo(0,0)});
+
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isNaN(n)?0:n};
+const show=(k,v)=>k==='rate'||k==='hs'?String(v).replace('.',','):v;
+['rate','net','hs','dp','goal'].forEach(k=>{const el=$(k);el.value=show(k,cfg[k]);
+  el.addEventListener('input',()=>{cfg[k]=num(el.value);store.set('wh-cfg',cfg);if(k==='dp'){week.forEach(d=>{if(!d.s&&!d.e)d.p=cfg.dp});save();render()}else totals()});
+  el.addEventListener('change',()=>toast(t('saved')))});
+
+function applyHs(){$('hsOn').setAttribute('aria-checked',cfg.hsOn);$('hsRow').hidden=!cfg.hsOn;$('hsPerRow').hidden=!cfg.hsOn;
+  document.querySelectorAll('#segPer button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(cfg.hsPer||'week')));
+  $('hsLab').textContent=t(cfg.hsPer==='month'?'hsM':'hsW')}
+document.querySelectorAll('#segPer button').forEach(b=>b.onclick=()=>{cfg.hsPer=b.dataset.v;store.set('wh-cfg',cfg);applyHs();totals();toast(t('saved'))});
+$('hsOn').onclick=()=>{cfg.hsOn=!cfg.hsOn;store.set('wh-cfg',cfg);applyHs();totals();toast(t('saved'))};
+applyHs();
+
+$('clear').onclick=()=>{const b=$('clear');
+  if(b.dataset.c){week=blank();save();render();b.textContent=t('clear');delete b.dataset.c;toast(t('cleared'))}
+  else{b.dataset.c=1;b.textContent=t('sure');setTimeout(()=>{b.textContent=t('clear');delete b.dataset.c},3000)}};
+
+$('copy').onclick=async()=>{
+  const lines=week.map((d,i)=>{const w=worked(d);return w?`${t('days')[i]}: ${d.s}–${d.e}, ${t('pauses')} ${d.p} ${t('min')} → ${hm(w)}`:null}).filter(Boolean);
+  const txt=[fmtD(monday(off))+' – '+fmtD(dayDate(6)),...lines,`${t('total')}: ${$('tot').textContent}`,
+    `${t('bruto')} ${$('bruto').textContent.split(' ').pop()} · ${t('netto')} ${$('netto').textContent.split(' ').pop()} ${cfg.hsOn&&cfg.hsPer!=='month'?' · '+t('house')+' −'+eur(+cfg.hs||0):''} · ${t('hand')}: ${$('hand').textContent}`].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('fail'))}};
+
+applyTheme();applyLang();
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+}
+</script>
 </body>
-
 </html>

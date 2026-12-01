@@ -1,5 +1,5 @@
 // Змінюй версію після кожного оновлення файлів, щоб телефон підтягнув нове
-const CACHE = 'hours-v1';
+const CACHE = 'hours-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
