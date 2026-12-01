@@ -36,6 +36,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Manrope,system
 .top h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
 .ib{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow);cursor:pointer}
 .ib svg{width:22px;height:22px}
+.tb{display:flex;gap:8px}.lb{font-weight:800;font-size:14px;letter-spacing:.02em}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 .view[hidden]{display:none}
@@ -155,6 +156,8 @@ input[type=number]{-moz-appearance:textfield}
 .sbtns button,.sbtns label{border:0;border-radius:14px;min-height:48px;font-weight:800;font-size:15px;background:var(--card);color:var(--acc);display:grid;place-items:center;cursor:pointer;text-align:center;padding:0 8px}
 .sbtns .p{background:var(--acc);color:var(--accInk)}
 .sbtns input{display:none}
+.ih{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ih h3{flex:1}.ih .seg{flex:none}
+.ver{text-align:center;font-size:12px;color:var(--mut);margin:18px 0 0;font-weight:600}
 .steps{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
 .steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-weight:600;font-size:16px;counter-increment:s}
 .steps li:last-child{border:0}
@@ -179,7 +182,7 @@ input[type=number]{-moz-appearance:textfield}
 
 <section class="view" id="v-week">
   <div class="top"><h1 data-t="title"></h1>
-    <button class="ib" id="themeBtn" aria-label="Theme"></button></div>
+    <div class="tb"><button class="ib lb" id="langBtn" aria-label="Мова / Język"></button><button class="ib" id="themeBtn" aria-label="Theme"></button></div></div>
 
   <div class="hero" aria-live="polite">
     <div class="ring">
@@ -251,6 +254,7 @@ input[type=number]{-moz-appearance:textfield}
     <button class="act red" id="clear" data-t="clear"></button>
   </div>
   <p class="foot" data-t="saved2"></p>
+  <p class="ver" id="ver"></p>
 </section>
 </div>
 
@@ -262,7 +266,7 @@ input[type=number]{-moz-appearance:textfield}
 <div class="toast" id="toast"></div>
 <div class="upd" id="upd" hidden><span data-t="updTxt"></span><button id="updBtn" data-t="updBtn"></button><button class="x" id="updX" aria-label="×">×</button></div>
 <div class="sheetbg" id="inst" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="instT">
-  <h3 id="instT" data-t="instT"></h3><p data-t="instP"></p>
+  <div class="ih"><h3 id="instT" data-t="instT"></h3><div class="seg" id="segLang2"><button data-v="uk">UA</button><button data-v="pl">PL</button></div></div><p data-t="instP"></p>
   <div class="seg ptabs" id="segOs"><button data-v="ios">iPhone / iPad</button><button data-v="and">Android</button></div>
   <ol class="steps" id="instSteps"></ol>
   <div class="inote" id="instNote" hidden></div>
@@ -277,6 +281,7 @@ input[type=number]{-moz-appearance:textfield}
 
 <script>
 {
+var APP_VERSION='v16';
 const T={
 uk:{title:'Мої години',hand:'≈ На руки за тиждень',bruto:'бруто',netto:'нетто',house:'житло',of:'з',h:'год',
  thisWeek:'Цей тиждень',days:['Понеділок','Вівторок','Середа','Четвер','Пʼятниця','Субота','Неділя'],sd:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],
@@ -306,7 +311,8 @@ pl:{title:'Moje godziny',hand:'≈ Na rękę za tydzień',bruto:'brutto',netto:'
  total:'Razem',pauses:'przerwy',min:'min',loc:'pl-PL'}};
 const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v!=null?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let lang=store.get('wh-lang','uk');if(!T[lang])lang='uk';
+function sysLang(){const L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']).map(x=>String(x).toLowerCase());for(const l of L){if(l.startsWith('pl'))return 'pl';if(l.startsWith('uk')||l.startsWith('ru'))return 'uk'}return 'uk'}
+let lang=store.get('wh-lang',null)||sysLang();if(!T[lang])lang='uk';
 let theme=store.get('wh-theme','auto');
 const t=k=>T[lang][k];
 const eur=n=>(n<-0.004?'−':'')+'€'+Math.abs(n).toFixed(2).replace('.',',');
@@ -339,9 +345,9 @@ function applyTheme(){const r=document.documentElement;if(theme==='auto')delete 
   document.querySelectorAll('#segTheme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===theme));
   const dark=theme==='dark'||(theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   document.querySelector('meta[name=theme-color]').content=dark?'#0a0a0c':'#f3f4f7'}
-function applyLang(){if(typeof drawInst==='function'&&$('inst')&&!$('inst').hidden)setTimeout(drawInst);if(typeof applyHs==='function')setTimeout(applyHs);if(typeof stats==='function'&&!$('v-stat').hidden)setTimeout(stats);document.documentElement.lang=lang;document.title=t('title');
+function applyLang(){if($('ver')&&typeof APP_VERSION!=='undefined')$('ver').textContent=(lang==='pl'?'Wersja ':'Версія ')+APP_VERSION;if(typeof drawInst==='function'&&$('inst')&&!$('inst').hidden)setTimeout(drawInst);if(typeof applyHs==='function')setTimeout(applyHs);if(typeof stats==='function'&&!$('v-stat').hidden)setTimeout(stats);document.documentElement.lang=lang;document.title=t('title');
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
-  document.querySelectorAll('#segLang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));
+  document.querySelectorAll('#segLang button,#segLang2 button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===lang));$('langBtn').textContent=lang==='pl'?'PL':'UA';
   load()}
 
 function load(){week=store.get(key(monday(off)),null)||blank();week.forEach(d=>{if(!d.s&&!d.e)d.p=cfg.dp});
@@ -428,6 +434,8 @@ $('prev').onclick=()=>{off--;sel=0;load()};
 $('next').onclick=()=>{off++;sel=0;load()};
 $('themeBtn').onclick=()=>{theme={auto:'light',light:'dark',dark:'auto'}[theme];store.set('wh-theme',theme);applyTheme();toast(t(theme))};
 document.querySelectorAll('#segTheme button').forEach(b=>b.onclick=()=>{theme=b.dataset.v;store.set('wh-theme',theme);applyTheme();toast(t('saved'))});
+$('langBtn').onclick=()=>{lang=lang==='pl'?'uk':'pl';store.set('wh-lang',lang);applyLang();toast(lang==='pl'?'Polski':'Українська')};
+document.querySelectorAll('#segLang2 button').forEach(b=>b.onclick=()=>{lang=b.dataset.v;store.set('wh-lang',lang);applyLang()});
 document.querySelectorAll('#segLang button').forEach(b=>b.onclick=()=>{lang=b.dataset.v;store.set('wh-lang',lang);applyLang();toast(t('saved'))});
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',applyTheme);
 
@@ -462,6 +470,7 @@ $('copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('fail'))}};
 
 applyTheme();applyLang();
+$('ver').textContent=(lang==='pl'?'Wersja ':'Версія ')+APP_VERSION;
 /* install guide */
 const ua=navigator.userAgent;
 const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

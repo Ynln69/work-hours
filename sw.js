@@ -1,5 +1,5 @@
-// Змінюй версію після кожного оновлення файлів, щоб телефон підтягнув нове
-const CACHE = 'hours-v14';
+// Змінюй версію після кожного оновлення файлів (і APP_VERSION в index.html), щоб телефон підтягнув нове
+const CACHE = 'hours-v16';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -24,7 +24,7 @@ self.addEventListener('fetch', e => {
   // Сторінка: спершу мережа (щоб бачити оновлення), без інтернету — з кешу
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request)
+      fetch(e.request, { cache: 'no-cache' })
         .then(r => { const copy = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); return r; })
         .catch(() => caches.match('./index.html'))
     );
